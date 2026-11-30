@@ -23,8 +23,6 @@ object Strings {
     const val SpeedSlow = "wolno"
     const val SpeedFast = "szybko"
     const val SpeedVeryFast = "bardzo szybko"
-    // Tylko dla czytnika ekranu.
-    const val SpeedWarning = "szybkie miganie"
     const val Preview = "KOD MORSE'A"
     const val Expand = "rozwiń"
     const val Collapse = "zwiń"
@@ -39,8 +37,9 @@ object Strings {
 
     fun speedValue(unitMs: Int) = "$unitMs ms / jedn."
 
+    // Tylko dla czytnika ekranu.
     fun speedValueSpoken(unitMs: Int, beyondSafe: Boolean) =
-        if (beyondSafe) "$unitMs ms na jednostkę, $SpeedWarning" else "$unitMs ms na jednostkę"
+        "$unitMs ms na jednostkę" + if (beyondSafe) ", szybkie miganie" else ""
 
     const val Help = "Pomoc"
     const val Accessibility = "Deklaracja dostępności"
@@ -90,12 +89,11 @@ object Strings {
         else -> symbol
     }
 
-    const val ProjectUrl = "https://github.com/krzysiecc/pwr-eng-7th-mip"
+    private const val ProjectUrl = "https://github.com/krzysiecc/pwr-eng-7th-mip"
 
     // Po zmianach w aplikacji zaktualizuj datę i listy.
     fun accessibilityStatement(version: String) = listOf(
         InfoSection(
-            title = null,
             paragraphs = listOf(
                 "Zespół DN chce, aby aplikacja mobilna Morsik była dostępna dla wszystkich. Nie jesteśmy " +
                     "podmiotem publicznym, ale tworzymy aplikację zgodnie z ustawą z dnia 4 kwietnia 2019 r. " +
@@ -150,7 +148,6 @@ object Strings {
 
     fun about(version: String) = listOf(
         InfoSection(
-            title = null,
             paragraphs = listOf(
                 "Morsik nadaje wpisany tekst alfabetem Morse'a: latarką, wibracjami i dźwiękiem. " +
                     "Obsługuje polskie litery.",
@@ -163,15 +160,15 @@ object Strings {
                 "Zespół DN\nProgramowanie interfejsów mobilnych\nPolitechnika Wrocławska\nzima 26/27",
             ),
         ),
-        InfoSection(title = "Kod źródłowy", paragraphs = emptyList(), link = ProjectUrl),
+        InfoSection(title = "Kod źródłowy", link = ProjectUrl),
         InfoSection(title = "Licencja", paragraphs = listOf("MIT")),
     )
 }
 
 // `link` jest pokazywany jako ikona GitHuba.
 data class InfoSection(
-    val title: String?,
-    val paragraphs: List<String>,
+    val title: String? = null,
+    val paragraphs: List<String> = emptyList(),
     val bullets: Boolean = false,
     val link: String? = null,
 )

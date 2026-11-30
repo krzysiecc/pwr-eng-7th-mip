@@ -108,9 +108,9 @@ class MainUiStateTest {
 
     @Test
     fun greyZoneStartsBelowSafeSpeed() {
-        assertEquals(false, MainUiState.isBeyondSafeSpeed(MainUiState.SafeUnitMs))
-        assertEquals(true, MainUiState.isBeyondSafeSpeed(MainUiState.SafeUnitMs - 1))
-        assertEquals(true, MainUiState.isBeyondSafeSpeed(MainUiState.FastestUnitMs))
+        assertFalse(MainUiState.isBeyondSafeSpeed(MainUiState.SafeUnitMs))
+        assertTrue(MainUiState.isBeyondSafeSpeed(MainUiState.SafeUnitMs - 1))
+        assertTrue(MainUiState.isBeyondSafeSpeed(MainUiState.FastestUnitMs))
         // (350 - 170) / (350 - 50)
         assertEquals(0.6f, MainUiState.SafeZoneEnd, 0.001f)
     }

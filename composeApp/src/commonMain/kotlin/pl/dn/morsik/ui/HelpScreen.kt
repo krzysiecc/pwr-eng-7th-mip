@@ -79,7 +79,6 @@ fun HelpScreen(
                                 append(boldMarkup(step))
                             },
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MorsikInk,
                         )
                     }
                 }
@@ -87,7 +86,7 @@ fun HelpScreen(
 
             fullWidth { ExpandableTitle(Strings.AlphabetTitle, alphabetExpanded, Modifier.padding(top = 4.dp)) { alphabetExpanded = !alphabetExpanded } }
             if (alphabetExpanded) {
-                fullWidth { Text(boldMarkup(Strings.AlphabetHint), style = MaterialTheme.typography.bodyMedium, color = MorsikInk) }
+                fullWidth { Text(boldMarkup(Strings.AlphabetHint), style = MaterialTheme.typography.bodyMedium) }
 
                 for (group in state.groups) {
                     fullWidth { SectionLabel(group.title.uppercase(), Modifier.padding(top = 8.dp)) }
@@ -143,12 +142,10 @@ private fun ExpandableTitle(title: String, expanded: Boolean, modifier: Modifier
             text = title,
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.titleMedium,
-            color = MorsikInk,
         )
         Icon(
             imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
             contentDescription = null,
-            tint = MorsikInk,
         )
     }
 }

@@ -48,7 +48,6 @@ internal fun ScreenTopBar(title: String, onBack: () -> Unit, modifier: Modifier 
             text = title,
             modifier = Modifier.weight(1f).semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
-            color = MorsikInk,
         )
     }
 }
@@ -70,7 +69,6 @@ fun InfoScreen(title: String, sections: List<InfoSection>, onBack: () -> Unit, m
                         text = section.title,
                         modifier = Modifier.padding(top = 12.dp).semantics { heading() },
                         style = MaterialTheme.typography.headlineSmall,
-                        color = MorsikInk,
                     )
                 }
                 if (section.link != null) GitHubLink(section.link)
@@ -78,7 +76,6 @@ fun InfoScreen(title: String, sections: List<InfoSection>, onBack: () -> Unit, m
                     Text(
                         text = if (section.bullets) "•  $paragraph" else paragraph,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MorsikInk,
                     )
                 }
             }

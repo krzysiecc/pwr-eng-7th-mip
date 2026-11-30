@@ -72,7 +72,6 @@ data class MainUiState(
 
     companion object {
         const val SlowestUnitMs = 350
-
         const val FastestUnitMs = 50
 
         // WCAG 2.3.1: max 3 błyski/s; poniżej 170 ms pokazujemy ostrzeżenie.
@@ -89,9 +88,7 @@ data class MainUiState(
         // Pozycja (0..1), od której zaczyna się strefa ostrzeżenia.
         val SafeZoneEnd = (SlowestUnitMs - SafeUnitMs).toFloat() / (SlowestUnitMs - FastestUnitMs)
 
-        val Demo = MainUiState(
-            message = "SOS",
-            letters = previewLetters("SOS"),
+        val Demo = MainUiState().withMessage("SOS").copy(
             transmission = TransmissionUi(activeLetter = 1, activeSymbol = 1, signalOn = true),
         )
     }

@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -89,7 +88,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
@@ -120,19 +118,16 @@ fun MainScreen(
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val menuOpen = state.menuOpen
     val focusManager = LocalFocusManager.current
 
-    BackHandler(enabled = menuOpen) { onMenuOpenChange(false) }
+    BackHandler(enabled = state.menuOpen) { onMenuOpenChange(false) }
 
     Box(modifier = modifier.fillMaxSize().safeDrawingPadding().semantics { paneTitle = Strings.AppName }) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                // Bez animacji, bo animowane rozmycie zacinało menu.
-                .then(if (menuOpen) Modifier.blur(10.dp) else Modifier)
-                // Czytnik ekranu nie wchodzi pod otwarte menu.
-                .then(if (menuOpen) Modifier.clearAndSetSemantics {} else Modifier),
+                // Bez animacji, bo animowane rozmycie zacinało menu. Czytnik ekranu nie wchodzi pod otwarte menu.
+                .then(if (state.menuOpen) Modifier.blur(10.dp).clearAndSetSemantics {} else Modifier),
         ) {
             Column(
                 modifier = Modifier
@@ -165,7 +160,7 @@ fun MainScreen(
             }
         }
         MenuOverlay(
-            open = menuOpen,
+            open = state.menuOpen,
             onClose = { onMenuOpenChange(false) },
             onOpen = onOpen,
         )
@@ -182,7 +177,6 @@ private fun Header(onMenu: () -> Unit) {
             text = Strings.AppName.uppercase(),
             modifier = Modifier.weight(1f).semantics { heading() },
             style = MaterialTheme.typography.headlineMedium,
-            letterSpacing = 3.sp,
         )
         FilledIconButton(
             onClick = onMenu,
@@ -202,8 +196,7 @@ private fun MenuOverlay(open: Boolean, onClose: () -> Unit, onOpen: (Screen) -> 
             modifier = Modifier
                 .fillMaxSize()
                 .background(Color.White.copy(alpha = 0.55f))
-                .pointerInput(Unit) { detectTapGestures { onClose() } }
-                .clearAndSetSemantics {},
+                .pointerInput(Unit) { detectTapGestures { onClose() } },
         )
     }
     AnimatedVisibility(
@@ -239,7 +232,6 @@ private fun MenuOverlay(open: Boolean, onClose: () -> Unit, onOpen: (Screen) -> 
                     text = Strings.Menu,
                     modifier = Modifier.weight(1f).semantics { heading() },
                     style = MaterialTheme.typography.titleLarge,
-                    color = MorsikInk,
                 )
             }
             MenuItem(Strings.Help, Icons.AutoMirrored.Filled.HelpOutline) { onOpen(Screen.Help) }
@@ -262,8 +254,8 @@ private fun MenuItem(label: String, icon: ImageVector, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Icon(icon, contentDescription = null, tint = MorsikInk)
-        Text(label, style = MaterialTheme.typography.bodyLarge, color = MorsikInk)
+        Icon(icon, contentDescription = null)
+        Text(label, style = MaterialTheme.typography.bodyLarge)
     }
 }
 
@@ -302,8 +294,6 @@ private fun MessageField(
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = MorsikGrey,
                     unfocusedContainerColor = MorsikGrey,
-                    focusedTextColor = MorsikInk,
-                    unfocusedTextColor = MorsikInk,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                     cursorColor = MorsikInk,
@@ -445,7 +435,6 @@ private fun SignalIndicator(signal: Signal?, signalOn: Boolean) {
                 null -> Strings.SignalIdle
             },
             style = MaterialTheme.typography.titleMedium,
-            color = MorsikInk,
             textAlign = TextAlign.Center,
         )
     }
@@ -491,8 +480,7 @@ private fun ChannelToggle(
     Box(modifier = modifier) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight()
+                .fillMaxSize()
                 .heightIn(min = 64.dp)
                 .clip(MaterialTheme.shapes.medium)
                 .background(if (selected) MorsikGreen else MorsikGrey)
@@ -512,8 +500,7 @@ private fun ChannelToggle(
                     .offset(x = 9.dp, y = (-9).dp)
                     .size(22.dp)
                     .background(MorsikInk, CircleShape)
-                    .border(2.dp, Color.White, CircleShape)
-                    .clearAndSetSemantics {},
+                    .border(2.dp, Color.White, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
@@ -526,12 +513,11 @@ private fun ChannelToggle(
 @Composable
 private fun SpeedControl(unitMs: Int, onUnitMsChange: (Int) -> Unit) {
     val beyondSafe = MainUiState.isBeyondSafeSpeed(unitMs)
-    val valueText = Strings.speedValue(unitMs)
     val veryFastAlpha = if (beyondSafe) warningPulse() else 1f
     Column {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             SectionLabel(Strings.SpeedLabel, Modifier.weight(1f))
-            Text(valueText, style = MaterialTheme.typography.labelMedium, color = MorsikInk)
+            Text(Strings.speedValue(unitMs), style = MaterialTheme.typography.labelMedium)
         }
         Slider(
             value = MainUiState.sliderPosition(unitMs),
@@ -561,7 +547,7 @@ private fun SpeedControl(unitMs: Int, onUnitMsChange: (Int) -> Unit) {
             )
             SectionLabel(
                 Strings.SpeedVeryFast,
-                Modifier.align(Alignment.CenterEnd).graphicsLayer { this.alpha = veryFastAlpha },
+                Modifier.align(Alignment.CenterEnd).alpha(veryFastAlpha),
                 heading = false,
             )
         }

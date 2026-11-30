@@ -2,7 +2,6 @@ package pl.dn.morsik.ui
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
@@ -50,14 +49,14 @@ private val MorsikColors = lightColorScheme(
 
 // Używaj tylko tych wag; pośrednie wypadają na najbliższą dostępną.
 @Composable
-private fun rememberMorsikFontFamily(): FontFamily = FontFamily(
+private fun morsikFontFamily(): FontFamily = FontFamily(
     Font(Res.font.rubik_regular, FontWeight.Normal),
     Font(Res.font.rubik_bold, FontWeight.Bold),
     Font(Res.font.rubik_extrabold, FontWeight.ExtraBold),
 )
 
 private fun morsikTypography(font: FontFamily) = Typography(
-    headlineMedium = TextStyle(fontFamily = font, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-0.5).sp),
+    headlineMedium = TextStyle(fontFamily = font, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 3.sp),
     headlineSmall = TextStyle(fontFamily = font, fontSize = 24.sp, fontWeight = FontWeight.Bold),
     titleLarge = TextStyle(fontFamily = font, fontSize = 26.sp, fontWeight = FontWeight.Bold),
     titleMedium = TextStyle(fontFamily = font, fontSize = 18.sp, fontWeight = FontWeight.Bold),
@@ -76,12 +75,10 @@ private val MorsikShapes = Shapes(
 
 @Composable
 fun MorsikTheme(content: @Composable () -> Unit) {
-    val typography = morsikTypography(rememberMorsikFontFamily())
     MaterialTheme(
         colorScheme = MorsikColors,
-        typography = typography,
+        typography = morsikTypography(morsikFontFamily()),
         shapes = MorsikShapes,
-    ) {
-        ProvideTextStyle(typography.bodyLarge, content)
-    }
+        content = content,
+    )
 }
