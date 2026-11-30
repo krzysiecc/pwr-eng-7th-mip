@@ -6,21 +6,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
-private fun MainScreenPreviewContent(state: MainUiState) {
+private fun PreviewFrame(content: @Composable () -> Unit) {
     MorsikTheme {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            MainScreen(
-                state = state,
-                onMessageChange = {},
-                onDictate = {},
-                onStart = {},
-                onOpen = {},
-                onMenuOpenChange = {},
-                onChannelsChange = {},
-                onUnitMsChange = {},
-                onStop = {},
-            )
-        }
+        Surface(color = MaterialTheme.colorScheme.background, content = content)
+    }
+}
+
+@Composable
+private fun MainScreenPreviewContent(state: MainUiState) {
+    PreviewFrame {
+        MainScreen(
+            state = state,
+            onMessageChange = {},
+            onDictate = {},
+            onStart = {},
+            onOpen = {},
+            onMenuOpenChange = {},
+            onChannelsChange = {},
+            onUnitMsChange = {},
+            onStop = {},
+        )
     }
 }
 
@@ -45,29 +50,23 @@ private fun MainScreenLargeFontPreview() {
 @Preview(name = "pomoc", showBackground = true, widthDp = 360, heightDp = 780)
 @Composable
 private fun HelpScreenPreview() {
-    MorsikTheme {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            HelpScreen(state = HelpUiState(activeSymbol = "S"), onSend = {}, onStop = {}, onBack = {})
-        }
+    PreviewFrame {
+        HelpScreen(state = HelpUiState(activeSymbol = "S"), onSend = {}, onStop = {}, onBack = {})
     }
 }
 
 @Preview(name = "pomoc, duża czcionka", showBackground = true, widthDp = 360, heightDp = 780, fontScale = 2f)
 @Composable
 private fun HelpScreenLargeFontPreview() {
-    MorsikTheme {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            HelpScreen(state = HelpUiState(), onSend = {}, onStop = {}, onBack = {})
-        }
+    PreviewFrame {
+        HelpScreen(state = HelpUiState(), onSend = {}, onStop = {}, onBack = {})
     }
 }
 
 @Preview(name = "deklaracja dostępności", showBackground = true, widthDp = 360, heightDp = 780)
 @Composable
 private fun AccessibilityScreenPreview() {
-    MorsikTheme {
-        Surface(color = MaterialTheme.colorScheme.background) {
-            InfoScreen(title = Strings.Accessibility, sections = Strings.accessibilityStatement("1.0.0"), onBack = {})
-        }
+    PreviewFrame {
+        InfoScreen(title = Strings.Accessibility, sections = Strings.accessibilityStatement("1.0.0"), onBack = {})
     }
 }

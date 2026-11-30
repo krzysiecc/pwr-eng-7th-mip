@@ -17,10 +17,6 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,7 +56,7 @@ fun HelpScreen(
     var alphabetExpanded by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxSize().safeDrawingPadding().semantics { paneTitle = Strings.Help }) {
-        ScreenTopBar(title = Strings.Help, onBack = onBack, modifier = Modifier.padding(horizontal = 16.dp))
+        ScreenTopBar(title = Strings.Help, onBack = onBack, modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp))
 
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 96.dp),
@@ -119,22 +115,14 @@ internal fun boldMarkup(text: String): AnnotatedString = buildAnnotatedString {
 
 @Composable
 private fun ExpandableTitle(title: String, expanded: Boolean, modifier: Modifier = Modifier, onToggle: () -> Unit) {
-    val shape = MaterialTheme.shapes.medium
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(shape)
+            .clip(MaterialTheme.shapes.medium)
             .background(MorsikGrey)
-            .clickable(
-                onClickLabel = if (expanded) Strings.Collapse else Strings.Expand,
-                role = Role.Button,
-                onClick = onToggle,
-            )
-            .semantics {
-                heading()
-                stateDescription = if (expanded) Strings.Expanded else Strings.Collapsed
-            }
+            .expandToggle(expanded, onToggle)
+            .semantics { heading() }
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -143,10 +131,7 @@ private fun ExpandableTitle(title: String, expanded: Boolean, modifier: Modifier
             modifier = Modifier.weight(1f),
             style = MaterialTheme.typography.titleMedium,
         )
-        Icon(
-            imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-            contentDescription = null,
-        )
+        ExpandIcon(expanded)
     }
 }
 

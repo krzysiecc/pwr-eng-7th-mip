@@ -43,26 +43,19 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Accessibility
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FlashlightOn
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -155,7 +148,15 @@ fun MainScreen(
                 SpeedControl(unitMs = state.unitMs, onUnitMsChange = onUnitMsChange)
             }
             Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                StartButton(enabled = state.canStart, onClick = onStart, modifier = Modifier.weight(1f))
+                ActionButton(
+                    label = Strings.Start,
+                    icon = Icons.Filled.PlayArrow,
+                    iconSize = 20.dp,
+                    color = MorsikGreen,
+                    enabled = state.canStart,
+                    onClick = onStart,
+                    modifier = Modifier.weight(1f),
+                )
                 StopButton(enabled = state.isTransmitting, onClick = onStop, modifier = Modifier.weight(1f))
             }
         }
@@ -178,12 +179,7 @@ private fun Header(onMenu: () -> Unit) {
             modifier = Modifier.weight(1f).semantics { heading() },
             style = MaterialTheme.typography.headlineMedium,
         )
-        FilledIconButton(
-            onClick = onMenu,
-            modifier = Modifier.size(48.dp),
-            shape = MaterialTheme.shapes.medium,
-            colors = IconButtonDefaults.filledIconButtonColors(containerColor = MorsikGrey, contentColor = MorsikInk),
-        ) {
+        MorsikIconButton(onClick = onMenu) {
             Icon(Icons.Filled.Menu, contentDescription = Strings.Menu)
         }
     }
@@ -219,21 +215,7 @@ private fun MenuOverlay(open: Boolean, onClose: () -> Unit, onOpen: (Screen) -> 
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                FilledIconButton(
-                    onClick = onClose,
-                    modifier = Modifier.size(48.dp),
-                    shape = MaterialTheme.shapes.medium,
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = MorsikGrey, contentColor = MorsikInk),
-                ) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Strings.Back)
-                }
-                Text(
-                    text = Strings.Menu,
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                    style = MaterialTheme.typography.titleLarge,
-                )
-            }
+            ScreenTopBar(title = Strings.Menu, onBack = onClose)
             MenuItem(Strings.Help, Icons.AutoMirrored.Filled.HelpOutline) { onOpen(Screen.Help) }
             MenuItem(Strings.Accessibility, Icons.Filled.Accessibility) { onOpen(Screen.Accessibility) }
             MenuItem(Strings.About, Icons.Filled.Info) { onOpen(Screen.About) }
@@ -257,16 +239,6 @@ private fun MenuItem(label: String, icon: ImageVector, onClick: () -> Unit) {
         Icon(icon, contentDescription = null)
         Text(label, style = MaterialTheme.typography.bodyLarge)
     }
-}
-
-@Composable
-internal fun SectionLabel(text: String, modifier: Modifier = Modifier, heading: Boolean = true) {
-    Text(
-        text = text,
-        modifier = modifier.semantics { if (heading) heading() },
-        style = MaterialTheme.typography.labelSmall,
-        color = MorsikInkMuted,
-    )
 }
 
 @Composable
@@ -299,12 +271,7 @@ private fun MessageField(
                     cursorColor = MorsikInk,
                 ),
             )
-            FilledIconButton(
-                onClick = onDictate,
-                modifier = Modifier.size(56.dp),
-                shape = MaterialTheme.shapes.medium,
-                colors = IconButtonDefaults.filledIconButtonColors(containerColor = MorsikInk, contentColor = Color.White),
-            ) {
+            MorsikIconButton(onClick = onDictate, size = 56.dp, containerColor = MorsikInk, contentColor = Color.White) {
                 Icon(Icons.Filled.Mic, contentDescription = Strings.Dictate)
             }
         }
@@ -320,20 +287,11 @@ private fun CodePreview(letters: List<LetterUi>, activeLetter: Int?) {
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .clip(MaterialTheme.shapes.medium)
-                .clickable(
-                    onClickLabel = if (expanded) Strings.Collapse else Strings.Expand,
-                    role = Role.Button,
-                    onClick = { expanded = !expanded },
-                )
-                .semantics { stateDescription = if (expanded) Strings.Expanded else Strings.Collapsed },
+                .expandToggle(expanded) { expanded = !expanded },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SectionLabel(Strings.Preview, Modifier.weight(1f))
-            Icon(
-                imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                contentDescription = null,
-                tint = MorsikInkMuted,
-            )
+            ExpandIcon(expanded, tint = MorsikInkMuted)
         }
         AnimatedVisibility(visible = expanded) {
             LetterPreview(letters = letters, activeLetter = activeLetter)
@@ -578,45 +536,5 @@ private fun SpeedTrack(state: SliderState) {
         if (thumbX > zoneStart) {
             clipRect(left = zoneStart, right = thumbX) { drawRoundRect(MorsikGreenMuted, cornerRadius = corner) }
         }
-    }
-}
-
-@Composable
-private fun StartButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
-        shape = MaterialTheme.shapes.medium,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MorsikGreen,
-            contentColor = Color.White,
-            disabledContainerColor = MorsikGrey,
-            disabledContentColor = MorsikInkMuted,
-        ),
-    ) {
-        Icon(Icons.Filled.PlayArrow, contentDescription = null, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(Strings.Start, style = MaterialTheme.typography.labelLarge)
-    }
-}
-
-@Composable
-internal fun StopButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
-        shape = MaterialTheme.shapes.medium,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MorsikRed,
-            contentColor = Color.White,
-            disabledContainerColor = MorsikGrey,
-            disabledContentColor = MorsikInkMuted,
-        ),
-    ) {
-        Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(Strings.Stop, style = MaterialTheme.typography.labelLarge)
     }
 }
