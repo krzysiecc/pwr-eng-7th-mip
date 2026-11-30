@@ -11,13 +11,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.Font
 import pl.dn.morsik.resources.Res
 import pl.dn.morsik.resources.rubik_bold
 import pl.dn.morsik.resources.rubik_extrabold
 import pl.dn.morsik.resources.rubik_regular
-import org.jetbrains.compose.resources.Font
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 // Kontrastu kolorów (WCAG 2.1 AA) pilnuje ThemeContrastTest.
 val MorsikGreen = Color(0xFF2E7D1C)

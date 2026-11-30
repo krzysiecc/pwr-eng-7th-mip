@@ -17,17 +17,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.ui.platform.LocalUriHandler
-import org.jetbrains.compose.resources.painterResource
-import pl.dn.morsik.resources.Res
-import pl.dn.morsik.resources.ic_github
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.painterResource
+import pl.dn.morsik.resources.Res
+import pl.dn.morsik.resources.ic_github
 
 @Composable
 internal fun ScreenTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
