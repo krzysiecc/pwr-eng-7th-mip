@@ -1,91 +1,169 @@
 package pl.dn.morsik.ui
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Accessibility
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FlashlightOn
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Vibration
-import androidx.compose.material.icons.filled.VolumeUp
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlin.math.roundToInt
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun MainScreen(
     state: MainUiState,
     onMessageChange: (String) -> Unit,
     onDictate: () -> Unit,
-    onMenu: () -> Unit,
+    onStart: () -> Unit,
+    onOpen: (Screen) -> Unit,
+    onMenuOpenChange: (Boolean) -> Unit,
     onChannelsChange: (ChannelsUi) -> Unit,
     onUnitMsChange: (Int) -> Unit,
     onStop: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize().safeDrawingPadding()) {
+    val focusManager = LocalFocusManager.current
+
+    BackHandler(enabled = state.menuOpen) { onMenuOpenChange(false) }
+
+    Box(modifier = modifier.fillMaxSize().safeDrawingPadding().semantics { paneTitle = Strings.AppName }) {
         Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                // Bez animacji, bo animowane rozmycie zacinało menu. Czytnik ekranu nie wchodzi pod otwarte menu.
+                .then(if (state.menuOpen) Modifier.blur(10.dp).clearAndSetSemantics {} else Modifier),
         ) {
-            Header(onMenu = onMenu)
-            MessageField(
-                message = state.message,
-                onMessageChange = onMessageChange,
-                onDictate = onDictate,
-            )
-            LetterPreview(letters = state.letters, activeLetter = state.transmission?.activeLetter)
-            StatusLine(state = state)
-            SignalIndicator(state = state)
-            ChannelToggles(channels = state.channels, onChange = onChannelsChange)
-            SpeedControl(unitMs = state.unitMs, onUnitMsChange = onUnitMsChange)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Header(onMenu = {
+                    // Chowa klawiaturę, żeby nie zasłaniała menu.
+                    focusManager.clearFocus()
+                    onMenuOpenChange(true)
+                })
+                MessageField(
+                    message = state.message,
+                    onMessageChange = onMessageChange,
+                    onDictate = onDictate,
+                    onStart = onStart,
+                    readOnly = state.isTransmitting,
+                )
+                CodePreview(letters = state.letters, activeLetter = state.transmission?.activeLetter)
+                StatusLine(state = state)
+                SignalIndicator(signal = state.activeSignal, signalOn = state.transmission?.signalOn == true)
+                ChannelToggles(channels = state.channels, onChange = onChannelsChange)
+                SpeedControl(unitMs = state.unitMs, onUnitMsChange = onUnitMsChange)
+            }
+            Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                ActionButton(
+                    label = Strings.Start,
+                    icon = Icons.Filled.PlayArrow,
+                    iconSize = 20.dp,
+                    color = MorsikGreen,
+                    enabled = state.canStart,
+                    onClick = onStart,
+                    modifier = Modifier.weight(1f),
+                )
+                StopButton(enabled = state.isTransmitting, onClick = onStop, modifier = Modifier.weight(1f))
+            }
         }
-        StopButton(
-            enabled = state.transmission != null,
-            onClick = onStop,
-            modifier = Modifier.padding(16.dp),
+        MenuOverlay(
+            open = state.menuOpen,
+            onClose = { onMenuOpenChange(false) },
+            onOpen = onOpen,
         )
     }
 }
@@ -95,43 +173,82 @@ private fun Header(onMenu: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(Strings.AppName, style = MaterialTheme.typography.headlineMedium)
         Text(
-            text = Strings.AppNameMorse,
-            modifier = Modifier.clip(CircleShape).background(MorsikRed).padding(horizontal = 10.dp, vertical = 3.dp),
-            color = Color.White,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 1.sp,
+            text = Strings.AppName.uppercase(),
+            modifier = Modifier.weight(1f).semantics { heading() },
+            style = MaterialTheme.typography.headlineMedium,
         )
-        Spacer(Modifier.weight(1f))
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(MaterialTheme.shapes.medium)
-                .background(MorsikPink)
-                .clickable(onClickLabel = Strings.Menu, role = Role.Button, onClick = onMenu),
-            contentAlignment = Alignment.Center,
-        ) {
+        MorsikIconButton(onClick = onMenu) {
             Icon(Icons.Filled.Menu, contentDescription = Strings.Menu)
         }
     }
 }
 
 @Composable
-private fun SectionLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        modifier = modifier,
-        style = MaterialTheme.typography.labelSmall,
-        color = MorsikInk.copy(alpha = 0.6f),
-    )
+private fun MenuOverlay(open: Boolean, onClose: () -> Unit, onOpen: (Screen) -> Unit) {
+    AnimatedVisibility(visible = open, enter = fadeIn(), exit = fadeOut()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.White.copy(alpha = 0.55f))
+                .pointerInput(Unit) { detectTapGestures { onClose() } },
+        )
+    }
+    AnimatedVisibility(
+        visible = open,
+        // Bez zanikania, bo wymuszało rysowanie karty w osobnej warstwie.
+        enter = slideInHorizontally(initialOffsetX = { it }),
+        exit = slideOutHorizontally(targetOffsetX = { it }),
+    ) {
+        val shape = MaterialTheme.shapes.large
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp)
+                .clip(shape)
+                .background(Color.White)
+                .border(2.dp, MorsikGrey, shape)
+                // Dotknięcie karty nie może zamykać menu.
+                .pointerInput(Unit) { detectTapGestures { } }
+                .semantics { paneTitle = Strings.Menu }
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ScreenTopBar(title = Strings.Menu, onBack = onClose)
+            MenuItem(Strings.Help, Icons.AutoMirrored.Filled.HelpOutline) { onOpen(Screen.Help) }
+            MenuItem(Strings.Accessibility, Icons.Filled.Accessibility) { onOpen(Screen.Accessibility) }
+            MenuItem(Strings.About, Icons.Filled.Info) { onOpen(Screen.About) }
+        }
+    }
 }
 
 @Composable
-private fun MessageField(message: String, onMessageChange: (String) -> Unit, onDictate: () -> Unit) {
+private fun MenuItem(label: String, icon: ImageVector, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clip(MaterialTheme.shapes.medium)
+            .background(MorsikGrey)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(icon, contentDescription = null)
+        Text(label, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun MessageField(
+    message: String,
+    onMessageChange: (String) -> Unit,
+    onDictate: () -> Unit,
+    onStart: () -> Unit,
+    readOnly: Boolean,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         SectionLabel(Strings.MessageLabel)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -139,62 +256,82 @@ private fun MessageField(message: String, onMessageChange: (String) -> Unit, onD
                 value = message,
                 onValueChange = onMessageChange,
                 modifier = Modifier.weight(1f),
-                placeholder = { Text(Strings.MessagePlaceholder) },
+                placeholder = { Text(Strings.MessagePlaceholder, color = MorsikInkMuted) },
                 textStyle = MaterialTheme.typography.titleMedium,
                 singleLine = true,
+                readOnly = readOnly,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                keyboardActions = KeyboardActions(onSend = { onStart() }),
                 shape = MaterialTheme.shapes.medium,
                 colors = TextFieldDefaults.colors(
-                    focusedContainerColor = MorsikPink,
-                    unfocusedContainerColor = MorsikPink,
+                    focusedContainerColor = MorsikGrey,
+                    unfocusedContainerColor = MorsikGrey,
                     focusedIndicatorColor = Color.Transparent,
                     unfocusedIndicatorColor = Color.Transparent,
                     cursorColor = MorsikInk,
                 ),
             )
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(MorsikInk)
-                    .clickable(onClickLabel = Strings.Dictate, role = Role.Button, onClick = onDictate),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Filled.Mic, contentDescription = Strings.Dictate, tint = Color.White)
+            MorsikIconButton(onClick = onDictate, size = 56.dp, containerColor = MorsikInk, contentColor = Color.White) {
+                Icon(Icons.Filled.Mic, contentDescription = Strings.Dictate)
             }
         }
     }
 }
 
-private fun String.toDisplayCode() = map { if (it == '.') "·" else "–" }.joinToString(" ")
+@Composable
+private fun CodePreview(letters: List<LetterUi>, activeLetter: Int?) {
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clip(MaterialTheme.shapes.medium)
+                .expandToggle(expanded) { expanded = !expanded },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SectionLabel(Strings.Preview, Modifier.weight(1f))
+            ExpandIcon(expanded, tint = MorsikInkMuted)
+        }
+        AnimatedVisibility(visible = expanded) {
+            LetterPreview(letters = letters, activeLetter = activeLetter)
+        }
+    }
+}
 
 @Composable
 private fun LetterPreview(letters: List<LetterUi>, activeLetter: Int?) {
     val listState = rememberLazyListState()
-    // Keep the letter being transmitted in view, or the last typed one while editing.
+
+    // Przewija do nadawanej litery, a przy pisaniu do ostatniej.
     LaunchedEffect(letters.size, activeLetter) {
         val target = activeLetter ?: letters.lastIndex
         if (target >= 0) listState.animateScrollToItem(target)
     }
+
     LazyRow(state = listState, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(letters) { index, letter ->
             val active = index == activeLetter
             Column(
                 modifier = Modifier
                     .padding(start = if (letter.startsWord) 16.dp else 0.dp)
-                    .width(96.dp)
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(if (active) MorsikGreen else MorsikPink)
-                    .padding(vertical = 10.dp),
+                    // Minimalna szerokość, bo długie kody (np. Ś) nie mieszczą się w stałej.
+                    .widthIn(min = 72.dp)
+                    .background(if (active) MorsikGreen else MorsikGrey, MaterialTheme.shapes.medium)
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                    .clearAndSetSemantics { contentDescription = spokenLetter(letter.symbol, letter.code) },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text(letter.symbol, style = MaterialTheme.typography.titleMedium)
+                val textColor = if (active) Color.White else MorsikInk
+                Text(letter.symbol, style = MaterialTheme.typography.titleMedium, color = textColor)
                 Text(
-                    text = letter.code.toDisplayCode(),
+                    text = displayCode(letter.code),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
-                    color = if (active) MorsikInk else MorsikInk.copy(alpha = 0.7f),
+                    color = textColor,
+                    maxLines = 1,
                 )
             }
         }
@@ -216,34 +353,36 @@ private fun StatusLine(state: MainUiState) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (transmission != null) {
-            Box(Modifier.size(7.dp).clip(CircleShape).background(MorsikGreen))
+            Box(Modifier.size(8.dp).background(MorsikGreen, CircleShape))
             Spacer(Modifier.width(6.dp))
         }
-        SectionLabel(text)
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            color = MorsikInkMuted,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
 @Composable
-private fun SignalIndicator(state: MainUiState) {
-    val signal = state.activeSignal
-    val signalOn = state.transmission?.signalOn == true
+private fun SignalIndicator(signal: Signal?, signalOn: Boolean) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(200.dp)
-                .clip(CircleShape)
-                .background(MorsikPink)
+                .size(150.dp)
+                .background(MorsikGrey, CircleShape)
                 .border(3.dp, MorsikGreen, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            val mark = Modifier.alpha(if (signalOn) 1f else 0.25f).background(MorsikGreen)
+            val mark = Modifier.alpha(if (signalOn) 1f else 0.25f)
             when (signal) {
-                Signal.Dot -> Box(Modifier.size(48.dp).clip(CircleShape).then(mark))
-                Signal.Dash -> Box(Modifier.size(width = 120.dp, height = 36.dp).clip(CircleShape).then(mark))
+                Signal.Dot -> Box(mark.size(40.dp).background(MorsikGreen, CircleShape))
+                Signal.Dash -> Box(mark.size(width = 96.dp, height = 30.dp).background(MorsikGreen, CircleShape))
                 null -> Unit
             }
         }
@@ -253,7 +392,7 @@ private fun SignalIndicator(state: MainUiState) {
                 Signal.Dash -> Strings.SignalDash
                 null -> Strings.SignalIdle
             },
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
     }
@@ -261,7 +400,8 @@ private fun SignalIndicator(state: MainUiState) {
 
 @Composable
 private fun ChannelToggles(channels: ChannelsUi, onChange: (ChannelsUi) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Wszystkie przyciski mają wysokość najwyższego.
+    Row(modifier = Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         ChannelToggle(
             label = Strings.Flashlight,
             icon = Icons.Filled.FlashlightOn,
@@ -278,7 +418,7 @@ private fun ChannelToggles(channels: ChannelsUi, onChange: (ChannelsUi) -> Unit)
         )
         ChannelToggle(
             label = Strings.Sound,
-            icon = Icons.Filled.VolumeUp,
+            icon = Icons.AutoMirrored.Filled.VolumeUp,
             selected = channels.sound,
             onChange = { onChange(channels.copy(sound = it)) },
             modifier = Modifier.weight(1f),
@@ -294,58 +434,107 @@ private fun ChannelToggle(
     onChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val content = if (selected) MorsikInk else MorsikInk.copy(alpha = 0.5f)
-    Column(
-        modifier = modifier
-            .clip(MaterialTheme.shapes.medium)
-            .background(if (selected) MorsikGreen else MorsikPink)
-            .toggleable(value = selected, role = Role.Switch, onValueChange = onChange)
-            .padding(vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(22.dp))
-        Text(label, style = MaterialTheme.typography.labelMedium, color = content)
+    val contentColor = if (selected) Color.White else MorsikInkMuted
+    Box(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .heightIn(min = 64.dp)
+                .clip(MaterialTheme.shapes.medium)
+                .background(if (selected) MorsikGreen else MorsikGrey)
+                .toggleable(value = selected, role = Role.Switch, onValueChange = onChange)
+                .padding(horizontal = 4.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+        ) {
+            Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(22.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, color = contentColor, textAlign = TextAlign.Center)
+        }
+        // Ptaszek, żeby stan nie był pokazany tylko kolorem (WCAG 1.4.1).
+        if (selected) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 9.dp, y = (-9).dp)
+                    .size(22.dp)
+                    .background(MorsikInk, CircleShape)
+                    .border(2.dp, Color.White, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+            }
+        }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SpeedControl(unitMs: Int, onUnitMsChange: (Int) -> Unit) {
-    val range = MainUiState.SlowestUnitMs - MainUiState.FastestUnitMs
+    val beyondSafe = MainUiState.isBeyondSafeSpeed(unitMs)
+    val veryFastAlpha = if (beyondSafe) warningPulse() else 1f
     Column {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             SectionLabel(Strings.SpeedLabel, Modifier.weight(1f))
             Text(Strings.speedValue(unitMs), style = MaterialTheme.typography.labelMedium)
         }
         Slider(
-            value = (MainUiState.SlowestUnitMs - unitMs).toFloat() / range,
-            onValueChange = { onUnitMsChange(MainUiState.SlowestUnitMs - (it * range).roundToInt()) },
-            colors = SliderDefaults.colors(
-                thumbColor = MorsikGreen,
-                activeTrackColor = MorsikGreen,
-                inactiveTrackColor = MorsikInk.copy(alpha = 0.15f),
-            ),
+            value = MainUiState.sliderPosition(unitMs),
+            onValueChange = { onUnitMsChange(MainUiState.unitMsAt(it)) },
+            valueRange = MainUiState.FastestUnitMs.toFloat()..MainUiState.SlowestUnitMs.toFloat(),
+            // Inaczej TalkBack czytałby procenty odwróconego suwaka.
+            modifier = Modifier.semantics {
+                contentDescription = Strings.SpeedLabel
+                stateDescription = Strings.speedValueSpoken(unitMs, beyondSafe)
+            },
+            thumb = {
+                SliderDefaults.Thumb(
+                    interactionSource = remember { MutableInteractionSource() },
+                    colors = SliderDefaults.colors(thumbColor = if (beyondSafe) MorsikGreenMuted else MorsikGreen),
+                )
+            },
+            track = { SpeedTrack(it) },
         )
-        Row(modifier = Modifier.fillMaxWidth()) {
-            SectionLabel(Strings.SpeedSlow, Modifier.weight(1f))
-            SectionLabel(Strings.SpeedFast)
+        // 10 dp = połowa uchwytu, o tyle tor jest krótszy od suwaka.
+        Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+            SectionLabel(Strings.SpeedSlow, Modifier.align(Alignment.CenterStart), heading = false)
+            SectionLabel(
+                Strings.SpeedFast,
+                // Dokładnie pod granicą bezpiecznej szybkości.
+                Modifier.align(BiasAlignment(horizontalBias = 2 * MainUiState.SafeZoneEnd - 1, verticalBias = 0f)),
+                heading = false,
+            )
+            SectionLabel(
+                Strings.SpeedVeryFast,
+                Modifier.align(Alignment.CenterEnd).alpha(veryFastAlpha),
+                heading = false,
+            )
         }
     }
 }
 
 @Composable
-private fun StopButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth().height(56.dp),
-        shape = MaterialTheme.shapes.medium,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (enabled) MorsikRed else MorsikRed.copy(alpha = 0.35f),
-            contentColor = Color.White,
-        ),
-    ) {
-        Icon(Icons.Filled.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(Strings.Stop, style = MaterialTheme.typography.labelLarge)
+private fun warningPulse(): Float = rememberInfiniteTransition(label = "speedWarning").animateFloat(
+    initialValue = 1f,
+    targetValue = 0.85f,
+    animationSpec = infiniteRepeatable(tween(durationMillis = 1200, easing = LinearEasing), RepeatMode.Reverse),
+    label = "speedLabelAlpha",
+).value
+
+// Własny tor, bo za granicą bezpiecznej szybkości zmienia kolor.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SpeedTrack(state: SliderState) {
+    val range = state.valueRange
+    val fraction = ((state.value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
+    Canvas(modifier = Modifier.fillMaxWidth().height(8.dp)) {
+        val corner = CornerRadius(size.height / 2)
+        val zoneStart = size.width * MainUiState.SafeZoneEnd
+        val thumbX = size.width * fraction
+        drawRoundRect(MorsikGrey, cornerRadius = corner)
+        clipRect(left = zoneStart) { drawRoundRect(MorsikGreenMuted.copy(alpha = 0.35f), cornerRadius = corner) }
+        clipRect(right = thumbX) { drawRoundRect(MorsikGreen, cornerRadius = corner) }
+        if (thumbX > zoneStart) {
+            clipRect(left = zoneStart, right = thumbX) { drawRoundRect(MorsikGreenMuted, cornerRadius = corner) }
+        }
     }
 }

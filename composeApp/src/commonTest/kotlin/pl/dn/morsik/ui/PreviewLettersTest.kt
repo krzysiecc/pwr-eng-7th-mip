@@ -2,7 +2,6 @@ package pl.dn.morsik.ui
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PreviewLettersTest {
@@ -32,22 +31,21 @@ class PreviewLettersTest {
     fun leavesOutCharactersThatAreNotTransmitted() {
         assertEquals(listOf("A", "B"), previewLetters("A#B").map { it.symbol })
         assertEquals(listOf("A", "B"), previewLetters("A 😀 B").map { it.symbol })
+        // Słowo z samego emoji znika, więc B zaczyna drugie słowo.
         assertEquals(listOf(false, true), previewLetters("A 😀 B").map { it.startsWord })
+    }
+
+    @Test
+    fun firstVisibleLetterNeverStartsWord() {
+        // Przed pierwszym kafelkiem nigdy nie ma odstępu.
+        assertEquals(listOf(false), previewLetters("### A").map { it.startsWord })
+        // Znak bez kodu nie psuje oznaczenia początku słowa.
+        assertEquals(listOf(false, true), previewLetters("A #B").map { it.startsWord })
     }
 
     @Test
     fun emptyMessageHasNoLetters() {
         assertTrue(previewLetters("").isEmpty())
         assertTrue(previewLetters("   ").isEmpty())
-    }
-
-    @Test
-    fun typingUpdatesMessageAndLettersWithoutStartingTransmission() {
-        val state = MainUiState().withMessage("ok")
-
-        assertEquals("ok", state.message)
-        assertEquals(listOf(LetterUi("O", "---"), LetterUi("K", "-.-")), state.letters)
-        assertNull(state.transmission)
-        assertNull(state.activeLetter)
     }
 }

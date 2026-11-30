@@ -1,18 +1,11 @@
 package pl.dn.morsik.morse
 
-/**
- * Jeden znak wiadomości razem z kodem Morse'a.
- *
- * [code] to ciąg kropek i kresek, np. `".-"` dla A, albo `null`, gdy znaku nie ma w alfabecie
- * (taki znak pokazujemy w podglądzie, ale nie nadajemy).
- */
+// `code` = null dla znaków spoza alfabetu.
 data class MorseLetter(val text: String, val code: String?) {
     val isKnown: Boolean get() = code != null
 }
 
-/** Słowo wiadomości, czyli znaki między białymi znakami. */
 data class MorseWord(val letters: List<MorseLetter>) {
-    /** `true`, gdy w słowie jest co nadać (przynajmniej jeden znak ma kod). */
     val isTransmittable: Boolean get() = letters.any { it.isKnown }
 }
 
@@ -20,7 +13,7 @@ object Morse {
     const val DOT = '.'
     const val DASH = '-'
 
-    /** Alfabet w kolejności do wyświetlenia: litery, polskie litery, cyfry, interpunkcja. */
+    // Kolejność wpisów wyznacza kolejność na ekranie Pomocy.
     val alphabet: Map<Char, String> = linkedMapOf(
         'A' to ".-",
         'B' to "-...",
@@ -90,55 +83,30 @@ object Morse {
         '@' to ".--.-.",
     )
 
-    /** Kod znaku bez względu na wielkość liter albo `null`, gdy znaku nie ma w alfabecie. */
     fun codeOf(char: Char): String? = alphabet[char.uppercaseChar()]
 
-    /**
-     * Dzieli tekst na słowa i znaki z kodem Morse'a.
-     *
-     * Słowa rozdziela dowolny ciąg białych znaków (spacje, tabulatory, nowe linie).
-     * Znaki spoza alfabetu zostają w wyniku z `code == null`, a emoji zapisane jako para
-     * surogatów to jeden znak, nie dwa.
-     */
-    fun encode(text: String): List<MorseWord> {
-        val words = mutableListOf<MorseWord>()
-        var letters = mutableListOf<MorseLetter>()
-        var i = 0
-        while (i < text.length) {
-            val char = text[i]
-            when {
-                char.isWhitespace() -> {
-                    if (letters.isNotEmpty()) {
-                        words += MorseWord(letters)
-                        letters = mutableListOf()
-                    }
-                    i += 1
-                }
-                char.isHighSurrogate() && i + 1 < text.length && text[i + 1].isLowSurrogate() -> {
-                    letters += MorseLetter(text.substring(i, i + 2), code = null)
-                    i += 2
-                }
-                else -> {
-                    letters += MorseLetter(char.toString(), codeOf(char))
-                    i += 1
-                }
+    fun encode(text: String): List<MorseWord> =
+        text.split(WHITESPACE)
+            .filter { it.isNotEmpty() }
+            .map { word ->
+                MorseWord(
+                    word.map { char ->
+                        MorseLetter(text = char.toString(), code = codeOf(char))
+                    },
+                )
             }
-        }
-        if (letters.isNotEmpty()) words += MorseWord(letters)
-        return words
-    }
 
-    /**
-     * Zapis tekstu kropkami i kreskami: znaki rozdziela spacja, słowa ` / `.
-     * Znaki spoza alfabetu są pomijane, np. `"SOS"` daje `"... --- ..."`.
-     */
+    // Znaki rozdziela spacja, słowa " / "; nieznane znaki są pomijane.
     fun encodeToString(text: String): String =
         encode(text)
             .filter { it.isTransmittable }
             .joinToString(WORD_SEPARATOR) { word ->
-                word.letters.mapNotNull { it.code }.joinToString(LETTER_SEPARATOR)
+                word.letters.mapNotNull { it.code }
+                    .joinToString(LETTER_SEPARATOR)
             }
 
     private const val LETTER_SEPARATOR = " "
     private const val WORD_SEPARATOR = " / "
+
+    private val WHITESPACE = Regex("\\s+")
 }

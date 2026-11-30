@@ -1,31 +1,37 @@
 package pl.dn.morsik.ui
 
 import pl.dn.morsik.morse.Morse
+import kotlin.math.roundToInt
 
-/**
- * One letter of the message with its Morse code written as dots and dashes, e.g. "O" to "---".
- * [startsWord] marks the first letter of every word after the first one, so the preview can show the word gap.
- */
+// `startsWord` jest false dla pierwszego słowa.
 data class LetterUi(val symbol: String, val code: String, val startsWord: Boolean = false)
 
-/**
- * Letters to show under the message field, in transmission order.
- * Characters without a Morse code (e.g. emoji, `#`) are left out, because they are not transmitted.
- */
-fun previewLetters(message: String): List<LetterUi> =
-    Morse.encode(message)
-        .filter { it.isTransmittable }
-        .flatMapIndexed { wordIndex, word ->
-            word.letters
-                .mapNotNull { letter -> letter.code?.let { code -> letter.text.uppercase() to code } }
-                .mapIndexed { index, (symbol, code) ->
-                    LetterUi(symbol, code, startsWord = wordIndex > 0 && index == 0)
-                }
+fun previewLetters(message: String): List<LetterUi> {
+    val result = mutableListOf<LetterUi>()
+    for (word in Morse.encode(message)) {
+        var firstInWord = true
+        for (letter in word.letters) {
+            val code = letter.code ?: continue
+            result += LetterUi(
+                symbol = letter.text.uppercase(),
+                code = code,
+                startsWord = firstInWord && result.isNotEmpty(),
+            )
+            firstInWord = false
         }
+    }
+    return result
+}
+
+fun displayCode(code: String): String =
+    code.map { if (it == Morse.DOT) "·" else "–" }.joinToString(" ")
+
+fun spokenLetter(symbol: String, code: String): String =
+    Strings.characterName(symbol) + ": " + code.map { if (it == Morse.DOT) Strings.SignalDot else Strings.SignalDash }
+        .joinToString(" ") { it.lowercase() }
 
 enum class Signal { Dot, Dash }
 
-/** Position of the transmission: which letter, which of its symbols, and whether the signal is on right now. */
 data class TransmissionUi(
     val activeLetter: Int,
     val activeSymbol: Int,
@@ -43,35 +49,46 @@ data class MainUiState(
     val letters: List<LetterUi> = emptyList(),
     val transmission: TransmissionUi? = null,
     val channels: ChannelsUi = ChannelsUi(),
-    val unitMs: Int = 250,
+    val unitMs: Int = DefaultUnitMs,
+    val menuOpen: Boolean = false,
 ) {
-    val activeLetter: LetterUi? get() = transmission?.let { letters.getOrNull(it.activeLetter) }
+    val isTransmitting: Boolean get() = transmission != null
 
-    /** New message typed by the user, with the letter preview recomputed from it. */
-    fun withMessage(message: String): MainUiState = copy(message = message, letters = previewLetters(message))
+    val canStart: Boolean get() = !isTransmitting && letters.isNotEmpty()
+
+    val activeLetter: LetterUi? get() = transmission?.let { letters.getOrNull(it.activeLetter) }
 
     val activeSignal: Signal?
         get() {
-            val t = transmission ?: return null
-            return when (activeLetter?.code?.getOrNull(t.activeSymbol)) {
-                '.' -> Signal.Dot
-                '-' -> Signal.Dash
+            val symbolIndex = transmission?.activeSymbol ?: return null
+            return when (activeLetter?.code?.getOrNull(symbolIndex)) {
+                Morse.DOT -> Signal.Dot
+                Morse.DASH -> Signal.Dash
                 else -> null
             }
         }
 
-    companion object {
-        const val SlowestUnitMs = 400
-        const val FastestUnitMs = 150
+    fun withMessage(message: String): MainUiState = copy(message = message, letters = previewLetters(message))
 
-        /** Hard-coded state matching the mockup, until the encoder and transmitter are wired in. */
-        val Demo = MainUiState(
-            message = "SOS",
-            letters = listOf(
-                LetterUi("S", "..."),
-                LetterUi("O", "---"),
-                LetterUi("S", "..."),
-            ),
+    companion object {
+        const val SlowestUnitMs = 350
+        const val FastestUnitMs = 50
+
+        // WCAG 2.3.1: max 3 błyski/s; poniżej 170 ms pokazujemy ostrzeżenie.
+        const val SafeUnitMs = 170
+        const val DefaultUnitMs = 250
+
+        fun isBeyondSafeSpeed(unitMs: Int): Boolean = unitMs < SafeUnitMs
+
+        // Lustrzane odbicie: prawa strona suwaka = szybciej = mniej ms.
+        fun sliderPosition(unitMs: Int): Float = (SlowestUnitMs + FastestUnitMs - unitMs).toFloat()
+
+        fun unitMsAt(sliderPosition: Float): Int = SlowestUnitMs + FastestUnitMs - sliderPosition.roundToInt()
+
+        // Pozycja (0..1), od której zaczyna się strefa ostrzeżenia.
+        val SafeZoneEnd = (SlowestUnitMs - SafeUnitMs).toFloat() / (SlowestUnitMs - FastestUnitMs)
+
+        val Demo = MainUiState().withMessage("SOS").copy(
             transmission = TransmissionUi(activeLetter = 1, activeSymbol = 1, signalOn = true),
         )
     }
