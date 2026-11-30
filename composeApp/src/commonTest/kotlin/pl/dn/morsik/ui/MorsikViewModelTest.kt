@@ -21,26 +21,20 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-// Testy ViewModelu: to, co robią przyciski, bez rysowania ekranu i bez telefonu.
-//
-// ViewModel uruchamia nadawanie w viewModelScope, który działa na wątku głównym (Dispatchers.Main).
-// Na komputerze wątku głównego Androida nie ma, więc setMain podmienia go na dyspozytor testowy
-// z wirtualnym czasem (jak w TransmitterTest).
-
 @OptIn(ExperimentalCoroutinesApi::class)
 class MorsikViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
 
+    // W testach nie ma wątku głównego Androida.
     @BeforeTest
     fun setUp() = Dispatchers.setMain(dispatcher)
 
     @AfterTest
     fun tearDown() = Dispatchers.resetMain()
 
-    /** Udawany kanał: pamięta, czy jest włączony i czy go zwolniono. */
     private class FakeChannel : SignalChannel {
-        var lit = false // nie "on"/"isOn": Kotlin zrobiłby z tego setOn(), jak metoda z interfejsu
+        var lit = false // nie `on`, bo setter kolidowałby z setOn()
         var released = false
 
         override fun setOn(on: Boolean) {
@@ -52,7 +46,6 @@ class MorsikViewModelTest {
         }
     }
 
-    /** Kanały utworzone przez ViewModel, po jednym na każde nadawanie. */
     private val created = mutableListOf<FakeChannel>()
 
     private fun TestScope.viewModel() = MorsikViewModel(
@@ -158,8 +151,7 @@ class MorsikViewModelTest {
         vm.sendCharacter(LetterUi("E", "."))
         runCurrent()
 
-        // Pierwszy kanał zgaszony i zwolniony, drugi świeci: `finally` starego nadawania
-        // wykonało się PRZED startem nowego, więc nie zgasiło nowej kropki.
+        // `finally` starego nadawania wykonało się przed startem nowego.
         assertEquals(2, created.size)
         assertFalse(created[0].lit)
         assertTrue(created[0].released)
@@ -217,7 +209,7 @@ class MorsikViewModelTest {
 
         vm.onChannelsChange(ChannelsUi(flashlight = false, vibration = true, sound = true))
 
-        // Stare kanały gasną od razu i są zwolnione, nowe dostają bieżący stan (włączony).
+        // Nowe kanały przejmują bieżący stan sygnału.
         assertFalse(created[0].lit)
         assertTrue(created[0].released)
         assertTrue(created[1].lit)

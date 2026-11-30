@@ -4,8 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-// Testy funkcji previewLetters (MainUiState.kt), czyli tego, jakie kafelki pokaże podgląd pod polem tekstu.
-
 class PreviewLettersTest {
 
     @Test
@@ -33,15 +31,15 @@ class PreviewLettersTest {
     fun leavesOutCharactersThatAreNotTransmitted() {
         assertEquals(listOf("A", "B"), previewLetters("A#B").map { it.symbol })
         assertEquals(listOf("A", "B"), previewLetters("A 😀 B").map { it.symbol })
-        // Słowo z samego emoji znika, więc B jest początkiem drugiego (a nie trzeciego) słowa.
+        // Słowo z samego emoji znika, więc B zaczyna drugie słowo.
         assertEquals(listOf(false, true), previewLetters("A 😀 B").map { it.startsWord })
     }
 
     @Test
     fun firstVisibleLetterNeverStartsWord() {
-        // Nawet gdy pierwsze słowo nie ma nic do nadania, przed pierwszym kafelkiem nie ma odstępu.
+        // Przed pierwszym kafelkiem nigdy nie ma odstępu.
         assertEquals(listOf(false), previewLetters("### A").map { it.startsWord })
-        // Znak bez kodu na początku słowa nie psuje oznaczenia: początkiem słowa jest "B".
+        // Znak bez kodu nie psuje oznaczenia początku słowa.
         assertEquals(listOf(false, true), previewLetters("A #B").map { it.startsWord })
     }
 

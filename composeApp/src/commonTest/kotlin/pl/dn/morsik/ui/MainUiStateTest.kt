@@ -6,17 +6,12 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-// Testy stanu ekranu głównego (MainUiState.kt) i tekstów (Strings.kt).
-
 class MainUiStateTest {
 
-    // Pomocnicza funkcja: stan "nadajemy SOS, litera nr [letter], znak nr [symbol]".
     private fun sosAt(letter: Int, symbol: Int, signalOn: Boolean = true) =
         MainUiState().withMessage("SOS").copy(
             transmission = TransmissionUi(activeLetter = letter, activeSymbol = symbol, signalOn = signalOn),
         )
-
-    // --- stan początkowy i wpisywanie ---
 
     @Test
     fun defaultStateIsEmptyAndIdle() {
@@ -48,8 +43,6 @@ class MainUiStateTest {
         assertTrue(state.channels.sound)
     }
 
-    // --- canStart ---
-
     @Test
     fun canStartOnlyWithMessageAndWhenIdle() {
         assertFalse(MainUiState().canStart) // pusta wiadomość
@@ -57,8 +50,6 @@ class MainUiStateTest {
         assertTrue(MainUiState().withMessage("SOS").canStart)
         assertFalse(sosAt(letter = 0, symbol = 0).canStart) // już nadaje
     }
-
-    // --- activeLetter / activeSignal / isTransmitting ---
 
     @Test
     fun activeLetterFollowsTransmission() {
@@ -74,7 +65,7 @@ class MainUiStateTest {
 
     @Test
     fun activeSignalDoesNotDependOnSignalOn() {
-        // W przerwie między znakami (signalOn = false) nadal wiemy, który znak jest "bieżący".
+        // W przerwie bieżący znak pozostaje znany.
         assertEquals(Signal.Dash, sosAt(letter = 1, symbol = 0, signalOn = false).activeSignal)
     }
 
@@ -95,11 +86,9 @@ class MainUiStateTest {
         assertEquals(Signal.Dash, demo.activeSignal)
     }
 
-    // --- suwak szybkości ---
-
     @Test
     fun sliderIsMirrored() {
-        // Wolno (350 ms) = lewy koniec suwaka (najmniejsza wartość), bardzo szybko (50 ms) = prawy koniec.
+        // Wolno = lewy koniec suwaka, bardzo szybko = prawy.
         assertEquals(MainUiState.FastestUnitMs.toFloat(), MainUiState.sliderPosition(MainUiState.SlowestUnitMs))
         assertEquals(MainUiState.SlowestUnitMs.toFloat(), MainUiState.sliderPosition(MainUiState.FastestUnitMs))
     }
@@ -122,11 +111,9 @@ class MainUiStateTest {
         assertEquals(false, MainUiState.isBeyondSafeSpeed(MainUiState.SafeUnitMs))
         assertEquals(true, MainUiState.isBeyondSafeSpeed(MainUiState.SafeUnitMs - 1))
         assertEquals(true, MainUiState.isBeyondSafeSpeed(MainUiState.FastestUnitMs))
-        // Granica na suwaku: 60% długości od lewej (wolno), czyli (350 - 170) / (350 - 50).
+        // (350 - 170) / (350 - 50)
         assertEquals(0.6f, MainUiState.SafeZoneEnd, 0.001f)
     }
-
-    // --- wyświetlanie kodu ---
 
     @Test
     fun displayCodeUsesBoldSymbolsWithSpaces() {
@@ -140,8 +127,6 @@ class MainUiStateTest {
         assertEquals("A: kropka kreska", spokenLetter("A", ".-"))
         assertEquals("T: kreska", spokenLetter("T", "-"))
     }
-
-    // --- teksty ---
 
     @Test
     fun statusTextShowsLetterAndSymbolNumber() {

@@ -39,7 +39,6 @@ class HelpUiStateTest {
     @Test
     fun punctuationIsReadByName() {
         assertEquals("znak zapytania: kropka kropka kreska kreska kropka kropka", spokenLetter("?", "..--.."))
-        // Każdy znak interpunkcyjny ma nazwę, a nie tylko sam symbol.
         val punctuation = alphabetGroups().first { it.title == Strings.GroupPunctuation }.characters
         for (letter in punctuation) assertNotEquals(letter.symbol, Strings.characterName(letter.symbol))
     }

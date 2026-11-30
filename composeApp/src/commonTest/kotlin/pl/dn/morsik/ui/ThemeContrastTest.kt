@@ -7,17 +7,12 @@ import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-// Sprawdza, czy kolory z Theme.kt mają wystarczający kontrast (wymaganie WCAG 2.1, poziom AA):
-//  * tekst:                       co najmniej 4.5 : 1
-//  * elementy sterujące, obwódki: co najmniej 3 : 1
-// To była uwaga prowadzącego z biweekly 3.11 ("kontrast i dostępność na napisach").
-// Jeśli ktoś zmieni kolor na zbyt jasny, ten test od razu to wyłapie.
-
+// WCAG 2.1 AA: tekst min. 4.5 : 1, elementy sterujące min. 3 : 1.
 class ThemeContrastTest {
 
-    /** Wzór WCAG na "względną jasność" koloru: 0 = czarny, 1 = biały. */
+    // Względna jasność według WCAG: 0 = czarny, 1 = biały.
     private fun luminance(color: Color): Double {
-        // Kanał z zakresu 0..1 zamieniamy z zapisu sRGB na wartość liniową (tak widzi to oko).
+        // sRGB -> wartość liniowa.
         fun linear(channel: Float): Double {
             val c = channel.toDouble()
             return if (c <= 0.03928) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4)
@@ -25,7 +20,7 @@ class ThemeContrastTest {
         return 0.2126 * linear(color.red) + 0.7152 * linear(color.green) + 0.0722 * linear(color.blue)
     }
 
-    /** Kontrast dwóch kolorów: od 1 (te same) do 21 (czarny na białym). */
+    // Od 1 (te same kolory) do 21 (czarny na białym).
     private fun contrast(a: Color, b: Color): Double {
         val lighter = max(luminance(a), luminance(b))
         val darker = min(luminance(a), luminance(b))
@@ -39,7 +34,6 @@ class ThemeContrastTest {
 
     @Test
     fun formulaGivesKnownValues() {
-        // Sprawdzenie samego wzoru: czarny na białym to dokładnie 21 : 1, ten sam kolor to 1 : 1.
         assertTrue(contrast(Color.Black, Color.White) in 20.99..21.01)
         assertTrue(contrast(MorsikGrey, MorsikGrey) in 0.99..1.01)
     }
