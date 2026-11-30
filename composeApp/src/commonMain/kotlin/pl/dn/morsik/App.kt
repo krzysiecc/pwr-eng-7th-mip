@@ -18,39 +18,25 @@ import pl.dn.morsik.ui.MorsikViewModel
 import pl.dn.morsik.ui.Screen
 import pl.dn.morsik.ui.Strings
 
-/**
- * Korzeń interfejsu - to wywołuje MainActivity.
- *
- * Łączy widoki (ekrany) z ViewModelem: czyta z niego stan i przekazuje mu kliknięcia.
- *
- * @param viewModel stan i akcje aplikacji; MainActivity podaje swój (z prawdziwymi kanałami),
- *   a domyślny, bez kanałów, wystarcza np. do podglądu
- * @param startDictation otwiera systemowe dyktowanie (wynik trafia prosto do ViewModelu)
- * @param appVersion numer wersji do ekranów "O aplikacji" i deklaracji dostępności
- */
-@OptIn(ExperimentalComposeUiApi::class) 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun App(
     viewModel: MorsikViewModel = viewModel { MorsikViewModel() },
     startDictation: () -> Unit = {},
     appVersion: String = "",
 ) {
-    // collectAsState = obserwuj StateFlow; każda nowa wartość przerysowuje ekran.
     val main by viewModel.main.collectAsState()
     val help by viewModel.help.collectAsState()
     val screen by viewModel.screen.collectAsState()
 
-    // Systemowy przycisk/gest Wstecz na ekranach z menu wraca do ekranu głównego.
-    // Na ekranie głównym (enabled = false) działa jak zwykle, czyli zamyka aplikację.
+    // Na ekranie głównym Wstecz działa domyślnie.
     BackHandler(enabled = screen != Screen.Main) { viewModel.back() }
 
     MorsikTheme {
-        // Surface = białe tło na cały ekran w kolorze z motywu.
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             when (screen) {
                 Screen.Main -> MainScreen(
                     state = main,
-                    // Referencja do funkcji (viewModel::onMessageChange) = to samo co { viewModel.onMessageChange(it) }.
                     onMessageChange = viewModel::onMessageChange,
                     onDictate = { if (!main.isTransmitting) startDictation() },
                     onStart = viewModel::startMessage,

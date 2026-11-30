@@ -1,12 +1,5 @@
 package pl.dn.morsik.ui
 
-/**
- * Wszystkie teksty widoczne w aplikacji w jednym miejscu.
- *
- * Dzięki temu w kodzie ekranu nie ma "gołych" napisów, a zmiana tekstu to zmiana w jednym pliku.
- * (W typowej aplikacji na Androida trzymałoby się je w res/values/strings.xml, ale ten moduł
- * jest wieloplatformowy, więc prosty `object` jest najłatwiejszy.)
- */
 object Strings {
     const val AppName = "Morsik"
 
@@ -30,7 +23,7 @@ object Strings {
     const val SpeedSlow = "wolno"
     const val SpeedFast = "szybko"
     const val SpeedVeryFast = "bardzo szybko"
-    /** Tylko dla czytnika ekranu (nie jest wyświetlane): dopisek do wartości suwaka w szarej strefie. */
+    // Tylko dla czytnika ekranu.
     const val SpeedWarning = "szybkie miganie"
     const val Preview = "KOD MORSE'A"
     const val Expand = "rozwiń"
@@ -41,27 +34,20 @@ object Strings {
     const val Start = "Nadaj"
     const val Stop = "Stop"
 
-    /** Linia statusu podczas nadawania, np. "NADAWANIE · LITERA O · ZNAK 2 Z 3". */
     fun status(letter: String, symbolNumber: Int, symbolCount: Int) =
         "NADAWANIE · LITERA $letter · ZNAK $symbolNumber Z $symbolCount"
 
-    /** Opis szybkości obok suwaka, np. "250 ms / jednostka". `$unitMs` wstawia wartość zmiennej do tekstu. */
     fun speedValue(unitMs: Int) = "$unitMs ms / jedn."
 
-    /** Jak [speedValue], ale z ostrzeżeniem w szarej strefie suwaka. Czyta je TalkBack, na ekranie go nie ma. */
     fun speedValueSpoken(unitMs: Int, beyondSafe: Boolean) =
         if (beyondSafe) "$unitMs ms na jednostkę, $SpeedWarning" else "$unitMs ms na jednostkę"
-
-    // ---- Menu (pozycje są też tytułami otwieranych ekranów) ----
 
     const val Help = "Pomoc"
     const val Accessibility = "Deklaracja dostępności"
     const val About = "O aplikacji"
 
-    // ---- Ekran Pomocy ----
-
-    // Pogrubienie w tekstach pomocy: słowa między ** są pogrubione (patrz boldMarkup w HelpScreen.kt).
     const val HowToTitle = "Jak korzystać"
+    // Tekst między ** jest pogrubiony.
     val HowToSteps = listOf(
         "**Wpisz wiadomość** albo dotknij **mikrofonu** i ją podyktuj. Pod polem możesz rozwinąć **kod** każdej litery.",
         "Wybierz **kanały**: latarka, wibracja, dźwięk. Można włączyć **kilka naraz**.",
@@ -76,16 +62,12 @@ object Strings {
     const val GroupDigits = "Cyfry"
     const val GroupPunctuation = "Znaki interpunkcyjne"
 
-    /** TalkBack mówi wtedy "dwukrotnie dotknij, aby nadać". */
+    // TalkBack: "dwukrotnie dotknij, aby nadać".
     const val SendAction = "nadać"
 
-    /** TalkBack: stan podświetlonego kafelka. */
     const val SendingNow = "nadawanie"
 
-    /**
-     * Nazwa znaku do przeczytania przez TalkBack. Litery i cyfry czyta sam,
-     * ale np. samo "(" przeczytałby różnie zależnie od telefonu albo wcale.
-     */
+    // Nazwy dla TalkBacka, bo same symbole czyta różnie zależnie od telefonu.
     fun characterName(symbol: String): String = when (symbol) {
         "." -> "kropka"
         "," -> "przecinek"
@@ -108,13 +90,9 @@ object Strings {
         else -> symbol
     }
 
-    // ---- Deklaracja dostępności ----
-    // Układ wzorowany na deklaracji wymaganej ustawą z 4 kwietnia 2019 r. o dostępności cyfrowej
-    // stron internetowych i aplikacji mobilnych podmiotów publicznych. Po zmianach w aplikacji
-    // trzeba zaktualizować datę i listy poniżej.
-
     const val ProjectUrl = "https://github.com/krzysiecc/pwr-eng-7th-mip"
 
+    // Po zmianach w aplikacji zaktualizuj datę i listy.
     fun accessibilityStatement(version: String) = listOf(
         InfoSection(
             title = null,
@@ -170,8 +148,6 @@ object Strings {
         ),
     )
 
-    // ---- O aplikacji ----
-
     fun about(version: String) = listOf(
         InfoSection(
             title = null,
@@ -192,11 +168,7 @@ object Strings {
     )
 }
 
-/**
- * Fragment ekranu tekstowego (deklaracja, O aplikacji): nagłówek (albo brak) i akapity pod nim.
- * [bullets] = `true`, gdy akapity to punkty listy (każdy dostaje kropkę na początku).
- * [link] = adres, który ekran pokazuje jako ikonę GitHuba otwierającą stronę.
- */
+// `link` jest pokazywany jako ikona GitHuba.
 data class InfoSection(
     val title: String?,
     val paragraphs: List<String>,

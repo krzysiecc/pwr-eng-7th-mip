@@ -29,12 +29,6 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
-/**
- * Górny pasek ekranów otwieranych z menu: przycisk Wstecz i tytuł ekranu.
- *
- * Tytuł jest oznaczony jako nagłówek (heading), więc użytkownik TalkBacka może przeskakiwać
- * między nagłówkami zamiast słuchać całego ekranu po kolei.
- */
 @Composable
 internal fun ScreenTopBar(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
     Row(
@@ -42,14 +36,12 @@ internal fun ScreenTopBar(title: String, onBack: () -> Unit, modifier: Modifier 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // Ten sam wygląd co przycisk menu na ekranie głównym (spójność, WCAG 3.2.4).
         FilledIconButton(
             onClick = onBack,
             modifier = Modifier.size(48.dp),
             shape = MaterialTheme.shapes.medium,
             colors = IconButtonDefaults.filledIconButtonColors(containerColor = MorsikGrey, contentColor = MorsikInk),
         ) {
-            // AutoMirrored = strzałka sama się odwraca w językach pisanych od prawej do lewej.
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Strings.Back)
         }
         Text(
@@ -61,12 +53,6 @@ internal fun ScreenTopBar(title: String, onBack: () -> Unit, modifier: Modifier 
     }
 }
 
-/**
- * Ekran z samym tekstem: deklaracja dostępności i "O aplikacji".
- *
- * paneTitle = przy wejściu na ekran TalkBack ogłasza jego tytuł, więc użytkownik niewidomy
- * wie, że ekran się zmienił.
- */
 @Composable
 fun InfoScreen(title: String, sections: List<InfoSection>, onBack: () -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxSize().safeDrawingPadding().semantics { paneTitle = title }) {
@@ -74,7 +60,7 @@ fun InfoScreen(title: String, sections: List<InfoSection>, onBack: () -> Unit, m
         Column(
             modifier = Modifier
                 .weight(1f)
-                .verticalScroll(rememberScrollState()) // długi tekst i duża czcionka: przewijamy
+                .verticalScroll(rememberScrollState())
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
@@ -83,7 +69,7 @@ fun InfoScreen(title: String, sections: List<InfoSection>, onBack: () -> Unit, m
                     Text(
                         text = section.title,
                         modifier = Modifier.padding(top = 12.dp).semantics { heading() },
-                        style = MaterialTheme.typography.headlineSmall, // większy niż tekst pod nim
+                        style = MaterialTheme.typography.headlineSmall,
                         color = MorsikInk,
                     )
                 }
@@ -91,7 +77,7 @@ fun InfoScreen(title: String, sections: List<InfoSection>, onBack: () -> Unit, m
                 for (paragraph in section.paragraphs) {
                     Text(
                         text = if (section.bullets) "•  $paragraph" else paragraph,
-                        style = MaterialTheme.typography.bodyMedium, // mały, nie pogrubiony
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MorsikInk,
                     )
                 }
@@ -100,10 +86,6 @@ fun InfoScreen(title: String, sections: List<InfoSection>, onBack: () -> Unit, m
     }
 }
 
-/**
- * Ikona GitHuba otwierająca repozytorium w przeglądarce. Sama ikona nic nie mówi czytnikowi ekranu,
- * dlatego przycisk ma opis [Strings.SourceCode]. Rozmiar 56 dp = wygodne pole dotyku.
- */
 @Composable
 private fun GitHubLink(url: String) {
     val uriHandler = LocalUriHandler.current

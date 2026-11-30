@@ -48,7 +48,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-
 @Composable
 fun HelpScreen(
     state: HelpUiState,
@@ -57,15 +56,12 @@ fun HelpScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Obie zakładki startują zwinięte. rememberSaveable = stan przetrwa obrót ekranu.
     var howToExpanded by rememberSaveable { mutableStateOf(false) }
     var alphabetExpanded by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxSize().safeDrawingPadding().semantics { paneTitle = Strings.Help }) {
         ScreenTopBar(title = Strings.Help, onBack = onBack, modifier = Modifier.padding(horizontal = 16.dp))
 
-        // Siatka, która sama dobiera liczbę kolumn: tyle, ile zmieści się kafelków o szerokości min. 96 dp
-        // (3 na zwykłym telefonie pionowo, więcej poziomo). Jak LazyRow tworzy tylko widoczne elementy.
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 96.dp),
             modifier = Modifier.weight(1f),
@@ -78,7 +74,6 @@ fun HelpScreen(
                 Strings.HowToSteps.forEachIndexed { index, step ->
                     fullWidth {
                         Text(
-                            // Numer też jest pogrubiony, żeby punkty łatwo było odróżnić.
                             text = buildAnnotatedString {
                                 withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append("${index + 1}. ") }
                                 append(boldMarkup(step))
@@ -96,7 +91,6 @@ fun HelpScreen(
 
                 for (group in state.groups) {
                     fullWidth { SectionLabel(group.title.uppercase(), Modifier.padding(top = 8.dp)) }
-                    // key = symbol: Compose rozpoznaje kafelek po znaku, a nie po pozycji na liście.
                     items(group.characters, key = { it.symbol }) { letter ->
                         CharacterTile(
                             letter = letter,
@@ -108,32 +102,22 @@ fun HelpScreen(
             }
         }
 
-        // Ten sam Stop co na ekranie głównym. Najdłuższy znak (Ś) przy najwolniejszej szybkości trwa ok. 6 s,
-        // a WCAG 2.2.2 wymaga możliwości zatrzymania wszystkiego, co miga dłużej niż 5 s.
+        // WCAG 2.2.2: miganie dłuższe niż 5 s musi dać się zatrzymać.
         StopButton(enabled = state.isTransmitting, onClick = onStop, modifier = Modifier.padding(16.dp))
     }
 }
 
-/** Element siatki na całą szerokość (nagłówek, akapit), a nie w jednej kolumnie. */
 private fun LazyGridScope.fullWidth(content: @Composable () -> Unit) {
     item(span = { GridItemSpan(maxLineSpan) }) { content() }
 }
 
-/**
- * Zamienia tekst z `**pogrubieniem**` na [AnnotatedString]: słowa między parami ** są pogrubione,
- * reszta ma zwykłą wagę. Czytnik ekranu czyta tekst bez gwiazdek.
- */
+// Tekst między parami ** jest pogrubiony.
 internal fun boldMarkup(text: String): AnnotatedString = buildAnnotatedString {
-    // split("**"): co drugi kawałek (indeksy nieparzyste) leży między gwiazdkami.
     text.split("**").forEachIndexed { index, part ->
         if (index % 2 == 1) withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(part) } else append(part)
     }
 }
 
-/**
- * Nagłówek rozwijanej zakładki: tytuł i strzałka. Cały pasek jest przyciskiem;
- * TalkBack czyta "Jak korzystać, zwinięte, nagłówek, przycisk" i "dwukrotnie dotknij, aby rozwinąć".
- */
 @Composable
 private fun ExpandableTitle(title: String, expanded: Boolean, modifier: Modifier = Modifier, onToggle: () -> Unit) {
     val shape = MaterialTheme.shapes.medium
@@ -163,29 +147,24 @@ private fun ExpandableTitle(title: String, expanded: Boolean, modifier: Modifier
         )
         Icon(
             imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-            contentDescription = null, // stan mówi stateDescription
+            contentDescription = null,
             tint = MorsikInk,
         )
     }
 }
 
-/**
- * Kafelek z jednym znakiem: znak i jego kod. Nadawany znak jest zielony i ma ciemną obwódkę
- * (obwódka, żeby nie odróżniał się tylko kolorem - WCAG 1.4.1).
- */
 @Composable
 private fun CharacterTile(letter: LetterUi, active: Boolean, onClick: () -> Unit) {
     val shape = MaterialTheme.shapes.medium
-    val textColor = if (active) Color.White else MorsikInk // biały na zielonym
+    val textColor = if (active) Color.White else MorsikInk
     Column(
         modifier = Modifier
             .heightIn(min = 72.dp)
             .clip(shape)
             .background(if (active) MorsikGreen else MorsikGrey)
+            // Obwódka, żeby nie wyróżniać tylko kolorem (WCAG 1.4.1).
             .then(if (active) Modifier.border(3.dp, MorsikInk, shape) else Modifier)
-            // onClickLabel: TalkBack powie "dwukrotnie dotknij, aby nadać".
             .clickable(onClickLabel = Strings.SendAction, role = Role.Button, onClick = onClick)
-            // Jeden opis na cały kafelek: "Ą: kropka kreska kropka kreska" (i "nadawanie", gdy aktywny).
             .semantics {
                 contentDescription = spokenLetter(letter.symbol, letter.code)
                 if (active) stateDescription = Strings.SendingNow
@@ -194,7 +173,7 @@ private fun CharacterTile(letter: LetterUi, active: Boolean, onClick: () -> Unit
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
     ) {
-        // clearAndSetSemantics {}: napisy w środku już są w opisie kafelka, TalkBack nie czyta ich drugi raz.
+        // Napisy są już w opisie kafelka, więc TalkBack je pomija.
         Text(
             text = letter.symbol,
             modifier = Modifier.clearAndSetSemantics {},
@@ -207,7 +186,7 @@ private fun CharacterTile(letter: LetterUi, active: Boolean, onClick: () -> Unit
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             color = textColor,
-            textAlign = TextAlign.Center, // długie kody (np. $) przy dużej czcionce zawijają się na środku
+            textAlign = TextAlign.Center,
         )
     }
 }
