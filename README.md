@@ -4,6 +4,8 @@ Aplikacja na Androida, która nadaje wpisany tekst alfabetem Morse'a: latarką, 
 
 Projekt zespołu **DN** na przedmiot *Programowanie Interfejsów Mobilnych* (Politechnika Wrocławska, semestr zimowy 2026/27).
 
+> UWAGA! Github Copilot nie brał udziału w czynnym tworzeniu aplikacji i został dodany do repozytorium podczas jego tworzenia jako agent wyłączony z użytkowania. Nie posiadamy odpowiedniej subskrypcji, nie podejmujemy tym samym odpowiedzialności za bug zaistniały po stronie MS.
+
 ## Technologie
 
 - Kotlin + Jetpack Compose (Material 3)
@@ -24,4 +26,4 @@ Projekt zespołu **DN** na przedmiot *Programowanie Interfejsów Mobilnych* (Pol
 
 ## Licencja
 
-MIT, zobacz [LICENSE](LICENSE).
+MIT [LICENSE](LICENSE)
