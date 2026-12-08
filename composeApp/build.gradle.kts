@@ -9,6 +9,11 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        // Klasy expect/actual są w Kotlinie wciąż w wersji beta; flaga wycisza ostrzeżenie o tym.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     android {
         namespace = "pl.dn.morsik.composeapp"
         compileSdk = libs.versions.android.compileSdk.get().toInt()

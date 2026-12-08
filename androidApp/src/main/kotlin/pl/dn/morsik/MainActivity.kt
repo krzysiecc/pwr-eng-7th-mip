@@ -12,18 +12,17 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import pl.dn.morsik.channels.AndroidChannels
+import pl.dn.morsik.channels.ChannelFactory
 import pl.dn.morsik.ui.MorsikViewModel
 
 class MainActivity : ComponentActivity() {
 
-    // applicationContext, bo ViewModel żyje dłużej niż aktywność.
     private val viewModel: MorsikViewModel by viewModels {
         viewModelFactory {
             initializer {
-                // Osobna zmienna, żeby lambda w ViewModelu nie przechwyciła aktywności.
-                val appContext = applicationContext
-                MorsikViewModel(createChannels = { selected -> AndroidChannels.create(appContext, selected) })
+                // Fabryka trzyma tylko applicationContext, więc ViewModel nie przechwytuje aktywności.
+                val channels = ChannelFactory(applicationContext)
+                MorsikViewModel(createChannels = channels::create)
             }
         }
     }
