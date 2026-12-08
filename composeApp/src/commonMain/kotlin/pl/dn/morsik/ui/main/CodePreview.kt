@@ -45,7 +45,7 @@ import pl.dn.morsik.ui.displayCode
 import pl.dn.morsik.ui.expandLabels
 import pl.dn.morsik.ui.expandToggle
 import pl.dn.morsik.ui.previewLetters
-import pl.dn.morsik.ui.spokenLetter
+import pl.dn.morsik.ui.spokenLetterText
 
 @Composable
 internal fun CodePreview(letters: List<LetterUi>, activeLetter: Int?) {
@@ -81,6 +81,7 @@ private fun LetterPreview(letters: List<LetterUi>, activeLetter: Int?) {
     LazyRow(state = listState, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         itemsIndexed(letters) { index, letter ->
             val active = index == activeLetter
+            val spoken = spokenLetterText(letter)
             Column(
                 modifier = Modifier
                     .padding(start = if (letter.startsWord) 16.dp else 0.dp)
@@ -88,7 +89,7 @@ private fun LetterPreview(letters: List<LetterUi>, activeLetter: Int?) {
                     .widthIn(min = 72.dp)
                     .background(if (active) MorsikGreen else MorsikGrey, MaterialTheme.shapes.medium)
                     .padding(horizontal = 12.dp, vertical = 10.dp)
-                    .clearAndSetSemantics { contentDescription = spokenLetter(letter.symbol, letter.code) },
+                    .clearAndSetSemantics { contentDescription = spoken },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {

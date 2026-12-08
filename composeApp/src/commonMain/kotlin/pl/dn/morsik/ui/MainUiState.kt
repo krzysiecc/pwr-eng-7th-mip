@@ -1,7 +1,31 @@
 package pl.dn.morsik.ui
 
-import pl.dn.morsik.morse.Morse
+import androidx.compose.runtime.Composable
 import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import pl.dn.morsik.morse.Morse
+import pl.dn.morsik.resources.Res
+import pl.dn.morsik.resources.char_ampersand
+import pl.dn.morsik.resources.char_apostrophe
+import pl.dn.morsik.resources.char_at_sign
+import pl.dn.morsik.resources.char_closing_parenthesis
+import pl.dn.morsik.resources.char_colon
+import pl.dn.morsik.resources.char_comma
+import pl.dn.morsik.resources.char_dollar
+import pl.dn.morsik.resources.char_equals_sign
+import pl.dn.morsik.resources.char_exclamation_mark
+import pl.dn.morsik.resources.char_minus
+import pl.dn.morsik.resources.char_opening_parenthesis
+import pl.dn.morsik.resources.char_period
+import pl.dn.morsik.resources.char_plus
+import pl.dn.morsik.resources.char_question_mark
+import pl.dn.morsik.resources.char_quotation_mark
+import pl.dn.morsik.resources.char_semicolon
+import pl.dn.morsik.resources.char_slash
+import pl.dn.morsik.resources.char_underscore
+import pl.dn.morsik.resources.signal_dash
+import pl.dn.morsik.resources.signal_dot
 
 // `startsWord` jest false dla pierwszego słowa.
 data class LetterUi(val symbol: String, val code: String, val startsWord: Boolean = false)
@@ -26,9 +50,40 @@ fun previewLetters(message: String): List<LetterUi> {
 fun displayCode(code: String): String =
     code.map { if (it == Morse.DOT) "·" else "–" }.joinToString(" ")
 
-fun spokenLetter(symbol: String, code: String): String =
-    Strings.characterName(symbol) + ": " + code.map { if (it == Morse.DOT) Strings.SignalDot else Strings.SignalDash }
-        .joinToString(" ") { it.lowercase() }
+// Nazwa znaku dla TalkBacka; null dla liter i cyfr, które czyta sam.
+fun characterNameResource(symbol: String): StringResource? = when (symbol) {
+    "." -> Res.string.char_period
+    "," -> Res.string.char_comma
+    "?" -> Res.string.char_question_mark
+    "!" -> Res.string.char_exclamation_mark
+    "'" -> Res.string.char_apostrophe
+    "\"" -> Res.string.char_quotation_mark
+    "/" -> Res.string.char_slash
+    "(" -> Res.string.char_opening_parenthesis
+    ")" -> Res.string.char_closing_parenthesis
+    "&" -> Res.string.char_ampersand
+    ":" -> Res.string.char_colon
+    ";" -> Res.string.char_semicolon
+    "=" -> Res.string.char_equals_sign
+    "+" -> Res.string.char_plus
+    "-" -> Res.string.char_minus
+    "_" -> Res.string.char_underscore
+    "\$" -> Res.string.char_dollar
+    "@" -> Res.string.char_at_sign
+    else -> null
+}
+
+fun spokenLetter(name: String, code: String, dot: String, dash: String): String =
+    name + ": " + code.map { if (it == Morse.DOT) dot else dash }.joinToString(" ") { it.lowercase() }
+
+// Np. "A: kropka kreska".
+@Composable
+fun spokenLetterText(letter: LetterUi): String = spokenLetter(
+    name = characterNameResource(letter.symbol)?.let { stringResource(it) } ?: letter.symbol,
+    code = letter.code,
+    dot = stringResource(Res.string.signal_dot),
+    dash = stringResource(Res.string.signal_dash),
+)
 
 enum class Signal { Dot, Dash }
 

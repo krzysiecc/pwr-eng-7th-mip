@@ -164,6 +164,7 @@ private fun CharacterTile(letter: LetterUi, active: Boolean, onClick: () -> Unit
     val textColor = if (active) Color.White else MorsikInk
     val sendAction = stringResource(Res.string.send_action)
     val sendingNow = stringResource(Res.string.sending_now)
+    val spoken = spokenLetterText(letter)
     Column(
         modifier = Modifier
             .heightIn(min = 72.dp)
@@ -173,7 +174,7 @@ private fun CharacterTile(letter: LetterUi, active: Boolean, onClick: () -> Unit
             .then(if (active) Modifier.border(3.dp, MorsikInk, shape) else Modifier)
             .clickable(onClickLabel = sendAction, role = Role.Button, onClick = onClick)
             .semantics {
-                contentDescription = spokenLetter(letter.symbol, letter.code)
+                contentDescription = spoken
                 if (active) stateDescription = sendingNow
             }
             .padding(8.dp),

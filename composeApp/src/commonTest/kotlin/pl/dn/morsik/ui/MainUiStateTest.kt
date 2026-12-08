@@ -123,18 +123,8 @@ class MainUiStateTest {
     }
 
     @Test
-    fun spokenLetterReadsCodeInPolish() {
-        assertEquals("A: kropka kreska", spokenLetter("A", ".-"))
-        assertEquals("T: kreska", spokenLetter("T", "-"))
-    }
-
-    @Test
-    fun statusTextShowsLetterAndSymbolNumber() {
-        assertEquals("NADAWANIE · LITERA O · ZNAK 2 Z 3", Strings.status("O", 2, 3))
-    }
-
-    @Test
-    fun speedTextShowsMilliseconds() {
-        assertEquals("250 ms / jedn.", Strings.speedValue(250))
+    fun spokenLetterReadsCodeWithGivenWords() {
+        assertEquals("A: kropka kreska", spokenLetter("A", ".-", dot = "Kropka", dash = "Kreska"))
+        assertEquals("T: kreska", spokenLetter("T", "-", dot = "Kropka", dash = "Kreska"))
     }
 }

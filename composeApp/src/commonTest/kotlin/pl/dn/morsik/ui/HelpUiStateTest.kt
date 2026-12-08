@@ -3,7 +3,7 @@ package pl.dn.morsik.ui
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import pl.dn.morsik.morse.Morse
 import pl.dn.morsik.resources.Res
@@ -43,9 +43,12 @@ class HelpUiStateTest {
 
     @Test
     fun punctuationIsReadByName() {
-        assertEquals("znak zapytania: kropka kropka kreska kreska kropka kropka", spokenLetter("?", "..--.."))
+        assertEquals(
+            "znak zapytania: kropka kropka kreska kreska kropka kropka",
+            spokenLetter("znak zapytania", "..--..", dot = "Kropka", dash = "Kreska"),
+        )
         val punctuation = alphabetGroups().first { it.title == Res.string.group_punctuation }.characters
-        for (letter in punctuation) assertNotEquals(letter.symbol, Strings.characterName(letter.symbol))
+        for (letter in punctuation) assertNotNull(characterNameResource(letter.symbol), letter.symbol)
     }
 
     @Test
