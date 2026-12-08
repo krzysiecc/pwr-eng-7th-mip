@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Morsik</string>
+
+    <!-- Ekran główny -->
+    <string name="message_label">WIADOMOŚĆ</string>
+    <string name="message_placeholder">Wpisz wiadomość</string>
+    <string name="dictate">Dyktuj</string>
+    <string name="menu">Menu</string>
+    <string name="back">Wstecz</string>
+    <string name="status_idle">GOTOWY DO NADAWANIA</string>
+    <string name="status_sending">NADAWANIE · LITERA %1$s · ZNAK %2$d Z %3$d</string>
+    <string name="signal_dot">Kropka</string>
+    <string name="signal_dash">Kreska</string>
+    <string name="signal_idle">Wpisz wiadomość</string>
+    <string name="flashlight">Latarka</string>
+    <string name="vibration">Wibracja</string>
+    <string name="sound">Dźwięk</string>
+    <string name="speed_label">SZYBKOŚĆ</string>
+    <string name="speed_slow">wolno</string>
+    <string name="speed_fast">szybko</string>
+    <string name="speed_very_fast">bardzo szybko</string>
+    <string name="speed_value">%1$d ms / jedn.</string>
+    <!-- Dwa kolejne tylko dla czytnika ekranu. -->
+    <string name="speed_value_spoken">%1$d ms na jednostkę</string>
+    <string name="speed_value_spoken_flashing">%1$d ms na jednostkę, szybkie miganie</string>
+    <string name="code_preview">KOD MORSE'A</string>
+    <string name="expand">rozwiń</string>
+    <string name="collapse">zwiń</string>
+    <string name="expanded">rozwinięte</string>
+    <string name="collapsed">zwinięte</string>
+    <string name="start">Nadaj</string>
+    <string name="stop">Stop</string>
+
+    <!-- Menu -->
+    <string name="help">Pomoc</string>
+    <string name="accessibility">Deklaracja dostępności</string>
+    <string name="about">O aplikacji</string>
+
+    <!-- Pomoc. Tekst między ** jest pogrubiony. -->
+    <string name="how_to_title">Jak korzystać</string>
+    <string-array name="how_to_steps">
+        <item>**Wpisz wiadomość** albo dotknij **mikrofonu** i ją podyktuj. Pod polem możesz rozwinąć **kod** każdej litery.</item>
+        <item>Wybierz **kanały**: latarka, wibracja, dźwięk. Można włączyć **kilka naraz**.</item>
+        <item>Ustaw **szybkość** suwakiem i dotknij **Nadaj** (albo Wyślij na klawiaturze).</item>
+        <item>**Stop** od razu przerywa nadawanie. Nadawanie zatrzymuje się też, gdy **wyjdziesz z aplikacji**.</item>
+    </string-array>
+    <string name="alphabet_title">Alfabet Morse'a</string>
+    <string name="alphabet_hint">Dotknij znaku, aby go **nadać**. Używane są **kanały i szybkość** z ekranu głównego.</string>
+    <string name="group_letters">Litery</string>
+    <string name="group_polish">Polskie litery</string>
+    <string name="group_digits">Cyfry</string>
+    <string name="group_punctuation">Znaki interpunkcyjne</string>
+    <!-- TalkBack: "dwukrotnie dotknij, aby nadać". -->
+    <string name="send_action">nadać</string>
+    <string name="sending_now">nadawanie</string>
+
+    <!-- Nazwy dla TalkBacka, bo same symbole czyta różnie zależnie od telefonu. -->
+    <string name="char_period">kropka</string>
+    <string name="char_comma">przecinek</string>
+    <string name="char_question_mark">znak zapytania</string>
+    <string name="char_exclamation_mark">wykrzyknik</string>
+    <string name="char_apostrophe">apostrof</string>
+    <string name="char_quotation_mark">cudzysłów</string>
+    <string name="char_slash">ukośnik</string>
+    <string name="char_opening_parenthesis">nawias otwierający</string>
+    <string name="char_closing_parenthesis">nawias zamykający</string>
+    <string name="char_ampersand">ampersand</string>
+    <string name="char_colon">dwukropek</string>
+    <string name="char_semicolon">średnik</string>
+    <string name="char_equals_sign">znak równości</string>
+    <string name="char_plus">plus</string>
+    <string name="char_minus">minus</string>
+    <string name="char_underscore">podkreślnik</string>
+    <string name="char_dollar">dolar</string>
+    <string name="char_at_sign">małpa</string>
+
+    <!-- Deklaracja dostępności. Po zmianach w aplikacji zaktualizuj datę i listy. -->
+    <string name="statement_intro">Zespół DN chce, aby aplikacja mobilna Morsik była dostępna dla wszystkich. Nie jesteśmy podmiotem publicznym, ale tworzymy aplikację zgodnie z ustawą z dnia 4 kwietnia 2019 r. o dostępności cyfrowej stron internetowych i aplikacji mobilnych podmiotów publicznych.</string>
+    <string name="statement_scope">Deklaracja dotyczy aplikacji Morsik w wersji %1$s na system Android.</string>
+    <string name="statement_date">Data sporządzenia deklaracji: 2026-11-23. Deklarację sporządzono na podstawie samooceny przeprowadzonej przez zespół.</string>
+    <string name="statement_status_title">Stan dostępności</string>
+    <string name="statement_status">Aplikacja jest częściowo zgodna ze standardem WCAG 2.1 na poziomie AA (norma EN 301 549) z powodu ograniczeń opisanych niżej.</string>
+    <string name="statement_provided_title">Co zapewniamy</string>
+    <string-array name="statement_provided">
+        <item>Kontrast tekstu co najmniej 4,5 : 1, a przycisków, suwaka i obwódek co najmniej 3 : 1. Kolory sprawdzają automatyczne testy.</item>
+        <item>Stan przełączników nie jest pokazywany tylko kolorem: włączony kanał ma też znak ptaszka.</item>
+        <item>Wszystkie przyciski mają opisy dla czytnika ekranu TalkBack, a kod Morse'a jest czytany słowami, np. "A: kropka kreska".</item>
+        <item>Tekst rośnie razem z ustawieniem rozmiaru czcionki w telefonie, a ekrany można przewijać.</item>
+        <item>Aplikacja działa w orientacji pionowej i poziomej.</item>
+        <item>Pola dotyku mają co najmniej 48 na 48 dp.</item>
+        <item>Do 170 ms na jednostkę nic nie miga częściej niż 3 razy na sekundę. Szybszą, szarą strefę suwaka opisujemy w ograniczeniach.</item>
+        <item>Nadawanie można w każdej chwili przerwać przyciskiem Stop. Zatrzymuje się też samo, gdy aplikacja przechodzi w tło.</item>
+        <item>Każdy sygnał nadawany latarką, wibracją lub dźwiękiem jest jednocześnie pokazany na ekranie.</item>
+    </string-array>
+    <string name="statement_limits_title">Ograniczenia</string>
+    <string-array name="statement_limits">
+        <item>Dyktowanie korzysta z systemowej usługi rozpoznawania mowy. Dla języka polskiego może wymagać internetu, a na niektórych telefonach jest niedostępne. Wiadomość zawsze można wpisać z klawiatury.</item>
+        <item>Szara strefa suwaka (szybciej niż 170 ms na jednostkę) pozwala na miganie częściej niż 3 razy na sekundę, a to nie spełnia kryterium WCAG 2.3.1 i może być groźne dla osób z padaczką światłoczułą. Strefa jest oznaczona kolorem, migającym napisem "bardzo szybko" oraz ostrzeżeniem czytanym przez czytnik ekranu.</item>
+        <item>Aplikacja nie ma trybu ciemnego.</item>
+        <item>Aplikacji nie testowały jeszcze osoby z niepełnosprawnościami.</item>
+    </string-array>
+
+    <!-- O aplikacji -->
+    <string name="about_description">Morsik nadaje wpisany tekst alfabetem Morse'a: latarką, wibracjami i dźwiękiem. Obsługuje polskie litery.</string>
+    <string name="about_version_title">Wersja</string>
+    <string name="about_authors_title">Autorzy</string>
+    <string name="about_authors">Krzysztof Wiłnicki\n[IMIĘ I NAZWISKO]</string>
+    <string name="about_team">Zespół DN\nProgramowanie interfejsów mobilnych\nPolitechnika Wrocławska\nzima 26/27</string>
+    <string name="about_source_title">Kod źródłowy</string>
+    <string name="source_code">Kod źródłowy na GitHubie, otwiera przeglądarkę</string>
+    <string name="about_license_title">Licencja</string>
+    <string name="about_license">MIT</string>
+</resources>
