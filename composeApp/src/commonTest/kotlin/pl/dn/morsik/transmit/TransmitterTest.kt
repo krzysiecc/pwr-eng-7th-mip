@@ -40,11 +40,14 @@ class TransmitterTest {
 
     @Test
     fun sosSwitchesChannelAtExactTimes() = runTest {
+        // given
         val channel = FakeChannel { currentTime }
         val transmitter = Transmitter(testScheduler.timeSource)
 
+        // when
         transmitter.transmit(steps("SOS"), listOf(channel), unitMs = { 100 }, onProgress = {})
 
+        // then
         // S = trzy kropki: włącz 0, wyłącz 100, włącz 200, wyłącz 300, włącz 400, wyłącz 500;
         // potem przerwa 3 jednostki i litera O zaczyna się o 800.
         val expectedStart = listOf(
@@ -59,11 +62,14 @@ class TransmitterTest {
 
     @Test
     fun reportsProgressForEveryStep() = runTest {
+        // given
         val progress = mutableListOf<TransmissionUi>()
 
+        // when
         Transmitter(testScheduler.timeSource)
             .transmit(steps("A"), emptyList(), unitMs = { 100 }, onProgress = { progress += it })
 
+        // then
         // A = ".-": kropka, przerwa po kropce, kreska
         assertEquals(
             listOf(
@@ -77,29 +83,38 @@ class TransmitterTest {
 
     @Test
     fun switchesAllChannelsTogether() = runTest {
+        // given
         val a = FakeChannel { currentTime }
         val b = FakeChannel { currentTime }
 
+        // when
         Transmitter(testScheduler.timeSource).transmit(steps("E"), listOf(a, b), unitMs = { 150 }, onProgress = {})
 
+        // then
         assertEquals(a.events, b.events)
         assertEquals(listOf(0L to true, 150L to false), a.events)
     }
 
     @Test
     fun stopSilencesChannelsImmediately() = runTest {
+        // given
         val channel = FakeChannel { currentTime }
         val job = launch {
             Transmitter(testScheduler.timeSource).transmit(steps("SOS"), listOf(channel), unitMs = { 400 }, onProgress = {})
         }
 
+        // when
         advanceTimeBy(250) // jesteśmy w połowie pierwszej kropki
         runCurrent()
+
+        // then
         assertEquals(listOf(0L to true), channel.events)
 
+        // when
         job.cancel() // przycisk Stop
         advanceUntilIdle()
 
+        // then
         // Kanał zgasł w tej samej chwili (250 ms), a nie po końcu kropki (400 ms), czyli Stop < 0,5 s.
         assertEquals(listOf(0L to true, 250L to false), channel.events)
         assertEquals(250L, currentTime)
@@ -108,32 +123,40 @@ class TransmitterTest {
 
     @Test
     fun channelsAreOffAfterNormalEnd() = runTest {
+        // given
         val channel = FakeChannel { currentTime }
 
+        // when
         Transmitter(testScheduler.timeSource).transmit(steps("T"), listOf(channel), unitMs = { 100 }, onProgress = {})
 
+        // then
         assertFalse(channel.events.last().second)
     }
 
     @Test
     fun failingChannelDoesNotStopOthers() = runTest {
+        // given
         val broken = object : SignalChannel {
             override fun setOn(on: Boolean) = throw IllegalStateException("kamera zajęta")
         }
         val good = FakeChannel { currentTime }
 
+        // when
         Transmitter(testScheduler.timeSource).transmit(steps("E"), listOf(broken, good), unitMs = { 100 }, onProgress = {})
 
+        // then
         assertEquals(listOf(0L to true, 100L to false), good.events)
     }
 
     @Test
     fun speedChangeAppliesToNextSteps() = runTest {
+        // given
         val channel = FakeChannel { currentTime }
         var unit = 100
         // Po pierwszym kroku zmieniamy szybkość: dalsze kroki mają już 200 ms/jednostka.
         val onProgress = { _: TransmissionUi -> }
 
+        // when
         val job = launch {
             Transmitter(testScheduler.timeSource).transmit(steps("EE"), listOf(channel), unitMs = { unit }, onProgress = onProgress)
         }
@@ -142,12 +165,14 @@ class TransmitterTest {
         advanceUntilIdle()
         job.join()
 
+        // then
         // kropka 100 ms (stara szybkość), przerwa 3 x 200, kropka 200 -> koniec w 100 + 600 + 200 = 900
         assertEquals(listOf(0L to true, 100L to false, 700L to true, 900L to false), channel.events)
     }
 
     @Test
     fun repeatedDotsKeepRegularRhythm() = runTest {
+        // given
         val times = mutableListOf<Long>()
         val channel = object : SignalChannel {
             override fun setOn(on: Boolean) {
@@ -155,18 +180,23 @@ class TransmitterTest {
             }
         }
 
+        // when
         Transmitter(testScheduler.timeSource).transmit(steps("EEEE"), listOf(channel), unitMs = { 100 }, onProgress = {})
 
+        // then
         // Każde E to kropka (1) + przerwa między literami (3) = 4 jednostki = 400 ms.
         assertEquals(listOf(0L, 400L, 800L, 1200L), times)
     }
 
     @Test
     fun emptyStepsDoNothing() = runTest {
+        // given
         val channel = FakeChannel { currentTime }
 
+        // when
         Transmitter(testScheduler.timeSource).transmit(emptyList(), listOf(channel), unitMs = { 100 }, onProgress = {})
 
+        // then
         assertEquals(0L, currentTime)
         // Kanał jest gaszony zawsze, także gdy nie było czego nadawać (bezpiecznik).
         assertEquals(listOf(0L to false), channel.events)
