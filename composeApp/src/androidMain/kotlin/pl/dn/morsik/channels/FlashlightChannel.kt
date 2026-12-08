@@ -7,7 +7,7 @@ import android.util.Log
 import pl.dn.morsik.transmit.SignalChannel
 
 // `setTorchMode` nie wymaga uprawnienia do aparatu.
-class FlashlightChannel private constructor(
+internal class FlashlightChannel private constructor(
     private val manager: CameraManager,
     private val cameraId: String,
 ) : SignalChannel {

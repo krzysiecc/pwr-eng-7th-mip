@@ -11,7 +11,7 @@ import android.util.Log
 import pl.dn.morsik.transmit.SignalChannel
 
 // Brak wibracji "bez końca": zlecamy bardzo długą i anulujemy.
-class VibrationChannel private constructor(private val vibrator: Vibrator) : SignalChannel {
+internal class VibrationChannel private constructor(private val vibrator: Vibrator) : SignalChannel {
 
     override fun setOn(on: Boolean) {
         try {

@@ -5,7 +5,7 @@ import android.media.ToneGenerator
 import android.util.Log
 import pl.dn.morsik.transmit.SignalChannel
 
-class SoundChannel private constructor(private val generator: ToneGenerator) : SignalChannel {
+internal class SoundChannel private constructor(private val generator: ToneGenerator) : SignalChannel {
 
     override fun setOn(on: Boolean) {
         try {
