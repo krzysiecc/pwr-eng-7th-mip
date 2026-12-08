@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
 import android.speech.RecognizerIntent
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -64,7 +65,12 @@ class MainActivity : ComponentActivity() {
         try {
             dictationLauncher.launch(intent)
         } catch (e: ActivityNotFoundException) {
+            Log.w(TAG, "No speech recognizer activity", e)
             Toast.makeText(this, "Dyktowanie jest niedostępne na tym telefonie", Toast.LENGTH_LONG).show()
         }
+    }
+
+    private companion object {
+        const val TAG = "MainActivity"
     }
 }
