@@ -25,12 +25,12 @@ fun alphabetGroups(): List<CharacterGroup> {
 }
 
 data class HelpUiState(
-    val groups: List<CharacterGroup> = AllGroups,
+    val groups: List<CharacterGroup> = ALL_GROUPS,
     val activeSymbol: String? = null,
 ) {
     val isTransmitting: Boolean get() = activeSymbol != null
 
     companion object {
-        private val AllGroups = alphabetGroups()
+        private val ALL_GROUPS = alphabetGroups()
     }
 }

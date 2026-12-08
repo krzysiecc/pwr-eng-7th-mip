@@ -143,7 +143,7 @@ data class MainUiState(
         // Pozycja (0..1), od której zaczyna się strefa ostrzeżenia.
         val SAFE_ZONE_END = (SLOWEST_UNIT_MS - SAFE_UNIT_MS).toFloat() / (SLOWEST_UNIT_MS - FASTEST_UNIT_MS)
 
-        val Demo = MainUiState().withMessage("SOS").copy(
+        val DEMO = MainUiState().withMessage("SOS").copy(
             transmission = TransmissionUi(activeLetter = 1, activeSymbol = 1, signalOn = true),
         )
     }

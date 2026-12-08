@@ -37,13 +37,13 @@ private fun MainScreenPreviewContent(state: MainUiState) {
 @Preview(name = "nadawanie", showBackground = true, widthDp = 360, heightDp = 780)
 @Composable
 private fun MainScreenTransmittingPreview() {
-    MainScreenPreviewContent(MainUiState.Demo)
+    MainScreenPreviewContent(MainUiState.DEMO)
 }
 
 @Preview(name = "bezczynny", showBackground = true, widthDp = 360, heightDp = 780)
 @Composable
 private fun MainScreenIdlePreview() {
-    MainScreenPreviewContent(MainUiState.Demo.copy(transmission = null))
+    MainScreenPreviewContent(MainUiState.DEMO.copy(transmission = null))
 }
 
 @Preview(name = "duża czcionka", showBackground = true, widthDp = 360, heightDp = 780, fontScale = 1.5f)

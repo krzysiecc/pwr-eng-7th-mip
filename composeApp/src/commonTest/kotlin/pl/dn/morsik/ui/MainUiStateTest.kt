@@ -78,7 +78,7 @@ class MainUiStateTest {
 
     @Test
     fun demoStateMatchesMockup() {
-        val demo = MainUiState.Demo
+        val demo = MainUiState.DEMO
 
         assertEquals("SOS", demo.message)
         assertEquals(previewLetters("SOS"), demo.letters)

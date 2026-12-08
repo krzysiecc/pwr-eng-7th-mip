@@ -101,7 +101,7 @@ internal fun SignalIndicator(signal: Signal?, signalOn: Boolean) {
 private fun SignalStatusPreview() {
     MorsikTheme {
         Column {
-            StatusLine(state = MainUiState.Demo)
+            StatusLine(state = MainUiState.DEMO)
             SignalIndicator(signal = Signal.Dash, signalOn = true)
         }
     }
