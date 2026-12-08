@@ -1,4 +1,4 @@
-package pl.dn.morsik.ui
+package pl.dn.morsik.ui.main
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,14 +21,13 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import pl.dn.morsik.ui.main.ChannelToggles
-import pl.dn.morsik.ui.main.CodePreview
-import pl.dn.morsik.ui.main.Header
-import pl.dn.morsik.ui.main.MenuOverlay
-import pl.dn.morsik.ui.main.MessageField
-import pl.dn.morsik.ui.main.SignalIndicator
-import pl.dn.morsik.ui.main.SpeedControl
-import pl.dn.morsik.ui.main.StatusLine
+import pl.dn.morsik.ui.ActionButton
+import pl.dn.morsik.ui.ChannelsUi
+import pl.dn.morsik.ui.MainUiState
+import pl.dn.morsik.ui.MorsikGreen
+import pl.dn.morsik.ui.Screen
+import pl.dn.morsik.ui.StopButton
+import pl.dn.morsik.ui.Strings
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable

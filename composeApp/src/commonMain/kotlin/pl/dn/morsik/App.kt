@@ -12,11 +12,11 @@ import androidx.compose.ui.backhandler.BackHandler
 import androidx.lifecycle.viewmodel.compose.viewModel
 import pl.dn.morsik.ui.HelpScreen
 import pl.dn.morsik.ui.InfoScreen
-import pl.dn.morsik.ui.MainScreen
 import pl.dn.morsik.ui.MorsikTheme
 import pl.dn.morsik.ui.MorsikViewModel
 import pl.dn.morsik.ui.Screen
 import pl.dn.morsik.ui.Strings
+import pl.dn.morsik.ui.main.MainScreen
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
