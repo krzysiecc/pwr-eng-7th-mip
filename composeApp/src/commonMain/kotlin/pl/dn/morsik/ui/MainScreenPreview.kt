@@ -21,6 +21,7 @@ private fun MainScreenPreviewContent(state: MainUiState) {
             onDictate = {},
             onStart = {},
             onOpen = {},
+            onOpenAbout = {},
             onMenuOpenChange = {},
             onChannelsChange = {},
             onUnitMsChange = {},

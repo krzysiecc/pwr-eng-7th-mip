@@ -105,6 +105,7 @@ fun MainScreen(
     onDictate: () -> Unit,
     onStart: () -> Unit,
     onOpen: (Screen) -> Unit,
+    onOpenAbout: () -> Unit,
     onMenuOpenChange: (Boolean) -> Unit,
     onChannelsChange: (ChannelsUi) -> Unit,
     onUnitMsChange: (Int) -> Unit,
@@ -164,6 +165,7 @@ fun MainScreen(
             open = state.menuOpen,
             onClose = { onMenuOpenChange(false) },
             onOpen = onOpen,
+            onOpenAbout = onOpenAbout,
         )
     }
 }
@@ -186,7 +188,12 @@ private fun Header(onMenu: () -> Unit) {
 }
 
 @Composable
-private fun MenuOverlay(open: Boolean, onClose: () -> Unit, onOpen: (Screen) -> Unit) {
+private fun MenuOverlay(
+    open: Boolean,
+    onClose: () -> Unit,
+    onOpen: (Screen) -> Unit,
+    onOpenAbout: () -> Unit,
+) {
     AnimatedVisibility(visible = open, enter = fadeIn(), exit = fadeOut()) {
         Box(
             modifier = Modifier
@@ -218,7 +225,7 @@ private fun MenuOverlay(open: Boolean, onClose: () -> Unit, onOpen: (Screen) -> 
             ScreenTopBar(title = Strings.Menu, onBack = onClose)
             MenuItem(Strings.Help, Icons.AutoMirrored.Filled.HelpOutline) { onOpen(Screen.Help) }
             MenuItem(Strings.Accessibility, Icons.Filled.Accessibility) { onOpen(Screen.Accessibility) }
-            MenuItem(Strings.About, Icons.Filled.Info) { onOpen(Screen.About) }
+            MenuItem(Strings.About, Icons.Filled.Info, onOpenAbout)
         }
     }
 }

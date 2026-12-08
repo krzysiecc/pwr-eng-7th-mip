@@ -12,7 +12,7 @@ import pl.dn.morsik.transmit.SignalChannel
 import pl.dn.morsik.transmit.Timeline
 import pl.dn.morsik.transmit.Transmitter
 
-enum class Screen { Main, Help, Accessibility, About }
+enum class Screen { Main, Help, Accessibility }
 
 // Przeżywa obrót ekranu, więc `createChannels` nie może trzymać aktywności.
 class MorsikViewModel(

@@ -23,6 +23,7 @@ import pl.dn.morsik.ui.Strings
 fun App(
     viewModel: MorsikViewModel = viewModel { MorsikViewModel() },
     startDictation: () -> Unit = {},
+    openAbout: () -> Unit = {},
     appVersion: String = "",
 ) {
     val main by viewModel.main.collectAsState()
@@ -41,6 +42,7 @@ fun App(
                     onDictate = { if (!main.isTransmitting) startDictation() },
                     onStart = viewModel::startMessage,
                     onOpen = viewModel::open,
+                    onOpenAbout = openAbout,
                     onMenuOpenChange = viewModel::setMenuOpen,
                     onChannelsChange = viewModel::onChannelsChange,
                     onUnitMsChange = viewModel::onUnitMsChange,
@@ -55,11 +57,6 @@ fun App(
                 Screen.Accessibility -> InfoScreen(
                     title = Strings.Accessibility,
                     sections = Strings.accessibilityStatement(appVersion),
-                    onBack = viewModel::back,
-                )
-                Screen.About -> InfoScreen(
-                    title = Strings.About,
-                    sections = Strings.about(appVersion),
                     onBack = viewModel::back,
                 )
             }

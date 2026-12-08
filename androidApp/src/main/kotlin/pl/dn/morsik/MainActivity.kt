@@ -35,7 +35,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         setContent {
-            App(viewModel = viewModel, startDictation = ::startDictation, appVersion = version)
+            App(
+                viewModel = viewModel,
+                startDictation = ::startDictation,
+                openAbout = { openAbout(version) },
+                appVersion = version,
+            )
         }
     }
 
@@ -43,6 +48,11 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         // Obrót ekranu nie przerywa nadawania.
         if (!isChangingConfigurations) viewModel.stop()
+    }
+
+    private fun openAbout(version: String) {
+        viewModel.stop()
+        startActivity(AboutActivity.newIntent(this, version))
     }
 
     private fun startDictation() {
