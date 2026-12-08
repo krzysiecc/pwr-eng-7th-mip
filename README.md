@@ -2,7 +2,7 @@
 
 Aplikacja na Androida, która nadaje wpisany tekst alfabetem Morse'a: latarką, wibracjami i dźwiękiem.
 
-Projekt zespołu **DN** na przedmiot *Programowanie Interfejsów Mobilnych* (Politechnika Wrocławska, semestr zimowy 2026/27).
+Projekt zespołu **DN** - Krzysztof Wiłnicki, Jakub Żłobiński - na przedmiot *Programowanie Interfejsów Mobilnych* (Politechnika Wrocławska, semestr zimowy 2026/27).
 
 > UWAGA! Github Copilot nie brał udziału w czynnym tworzeniu aplikacji i został dodany do repozytorium podczas jego tworzenia jako agent wyłączony z użytkowania. Nie posiadamy odpowiedniej subskrypcji, nie podejmujemy tym samym odpowiedzialności za bug zaistniały po stronie MS.
 
