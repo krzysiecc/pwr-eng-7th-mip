@@ -29,6 +29,7 @@ internal class VibrationChannel private constructor(private val vibrator: Vibrat
         if (Build.VERSION.SDK_INT >= 33) {
             vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
         } else {
+            // minSdk to 26, a `vibrate` z VibrationAttributes istnieje dopiero od API 33.
             @Suppress("DEPRECATION")
             vibrator.vibrate(effect, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
         }
@@ -42,6 +43,7 @@ internal class VibrationChannel private constructor(private val vibrator: Vibrat
             val vibrator = if (Build.VERSION.SDK_INT >= 31) {
                 context.getSystemService(VibratorManager::class.java)?.defaultVibrator
             } else {
+                // VibratorManager istnieje dopiero od API 31, wcześniej jest tylko ta usługa.
                 @Suppress("DEPRECATION")
                 context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
             }
