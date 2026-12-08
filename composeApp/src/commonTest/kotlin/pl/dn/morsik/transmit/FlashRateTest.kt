@@ -28,7 +28,7 @@ class FlashRateTest {
         }
 
         val shortestUnits = onsets.zipWithNext { a, b -> b - a }.min()
-        val shortestMs = shortestUnits * MainUiState.SafeUnitMs
+        val shortestMs = shortestUnits * MainUiState.SAFE_UNIT_MS
         assertTrue(
             shortestMs > 1000.0 / 3,
             "najkrótszy odstęp między błyskami to $shortestMs ms, czyli ponad 3 błyski na sekundę",

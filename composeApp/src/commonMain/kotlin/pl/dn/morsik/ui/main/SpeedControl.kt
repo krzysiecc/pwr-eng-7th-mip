@@ -87,7 +87,7 @@ internal fun SpeedControl(unitMs: Int, onUnitMsChange: (Int) -> Unit) {
             SectionLabel(
                 stringResource(Res.string.speed_fast),
                 // Dokładnie pod granicą bezpiecznej szybkości.
-                Modifier.align(BiasAlignment(horizontalBias = 2 * MainUiState.SafeZoneEnd - 1, verticalBias = 0f)),
+                Modifier.align(BiasAlignment(horizontalBias = 2 * MainUiState.SAFE_ZONE_END - 1, verticalBias = 0f)),
                 heading = false,
             )
             SectionLabel(
@@ -115,7 +115,7 @@ private fun SpeedTrack(state: SliderState) {
     val fraction = ((state.value - range.start) / (range.endInclusive - range.start)).coerceIn(0f, 1f)
     Canvas(modifier = Modifier.fillMaxWidth().height(8.dp)) {
         val corner = CornerRadius(size.height / 2)
-        val zoneStart = size.width * MainUiState.SafeZoneEnd
+        val zoneStart = size.width * MainUiState.SAFE_ZONE_END
         val thumbX = size.width * fraction
         drawRoundRect(MorsikGrey, cornerRadius = corner)
         clipRect(left = zoneStart) { drawRoundRect(MorsikGreenMuted.copy(alpha = 0.35f), cornerRadius = corner) }
@@ -129,5 +129,5 @@ private fun SpeedTrack(state: SliderState) {
 @Preview(showBackground = true)
 @Composable
 private fun SpeedControlPreview() {
-    MorsikTheme { SpeedControl(unitMs = MainUiState.DefaultUnitMs, onUnitMsChange = {}) }
+    MorsikTheme { SpeedControl(unitMs = MainUiState.DEFAULT_UNIT_MS, onUnitMsChange = {}) }
 }

@@ -21,7 +21,7 @@ class MainUiStateTest {
         assertTrue(state.letters.isEmpty())
         assertFalse(state.isTransmitting)
         assertEquals(ChannelsUi(flashlight = true, vibration = true, sound = false), state.channels)
-        assertEquals(MainUiState.DefaultUnitMs, state.unitMs)
+        assertEquals(MainUiState.DEFAULT_UNIT_MS, state.unitMs)
     }
 
     @Test
@@ -108,11 +108,11 @@ class MainUiStateTest {
 
     @Test
     fun greyZoneStartsBelowSafeSpeed() {
-        assertFalse(MainUiState.isBeyondSafeSpeed(MainUiState.SafeUnitMs))
-        assertTrue(MainUiState.isBeyondSafeSpeed(MainUiState.SafeUnitMs - 1))
+        assertFalse(MainUiState.isBeyondSafeSpeed(MainUiState.SAFE_UNIT_MS))
+        assertTrue(MainUiState.isBeyondSafeSpeed(MainUiState.SAFE_UNIT_MS - 1))
         assertTrue(MainUiState.isBeyondSafeSpeed(MainUiState.FASTEST_UNIT_MS))
         // (350 - 170) / (350 - 50)
-        assertEquals(0.6f, MainUiState.SafeZoneEnd, 0.001f)
+        assertEquals(0.6f, MainUiState.SAFE_ZONE_END, 0.001f)
     }
 
     @Test
