@@ -32,6 +32,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import org.jetbrains.compose.resources.stringResource
 import pl.dn.morsik.resources.Res
 import pl.dn.morsik.resources.back
@@ -40,6 +44,18 @@ import pl.dn.morsik.resources.collapsed
 import pl.dn.morsik.resources.expand
 import pl.dn.morsik.resources.expanded
 import pl.dn.morsik.resources.stop
+
+// Systemowy przycisk lub gest Wstecz.
+@Composable
+internal fun MorsikBackHandler(enabled: Boolean, onBack: () -> Unit) {
+    // W @Preview nie ma dyspozytora i handler rzuciłby wyjątek.
+    if (LocalNavigationEventDispatcherOwner.current == null) return
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = enabled,
+        onBackCompleted = onBack,
+    )
+}
 
 // Wspólny wygląd przycisków z ikoną (WCAG 3.2.4).
 @Composable

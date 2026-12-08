@@ -12,9 +12,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -28,11 +26,11 @@ import pl.dn.morsik.resources.start
 import pl.dn.morsik.ui.ActionButton
 import pl.dn.morsik.ui.ChannelsUi
 import pl.dn.morsik.ui.MainUiState
+import pl.dn.morsik.ui.MorsikBackHandler
 import pl.dn.morsik.ui.MorsikGreen
 import pl.dn.morsik.ui.Screen
 import pl.dn.morsik.ui.StopButton
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun MainScreen(
     state: MainUiState,
@@ -50,7 +48,7 @@ fun MainScreen(
     val focusManager = LocalFocusManager.current
     val appName = stringResource(Res.string.app_name)
 
-    BackHandler(enabled = state.menuOpen) { onMenuOpenChange(false) }
+    MorsikBackHandler(enabled = state.menuOpen) { onMenuOpenChange(false) }
 
     Box(modifier = modifier.fillMaxSize().safeDrawingPadding().semantics { paneTitle = appName }) {
         Column(

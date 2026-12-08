@@ -6,22 +6,20 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.backhandler.BackHandler
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.jetbrains.compose.resources.stringResource
 import pl.dn.morsik.resources.Res
 import pl.dn.morsik.resources.accessibility
 import pl.dn.morsik.ui.HelpScreen
 import pl.dn.morsik.ui.InfoScreen
+import pl.dn.morsik.ui.MorsikBackHandler
 import pl.dn.morsik.ui.MorsikTheme
 import pl.dn.morsik.ui.MorsikViewModel
 import pl.dn.morsik.ui.Screen
 import pl.dn.morsik.ui.accessibilityStatement
 import pl.dn.morsik.ui.main.MainScreen
 
-@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun App(
     viewModel: MorsikViewModel = viewModel { MorsikViewModel() },
@@ -34,7 +32,7 @@ fun App(
     val screen by viewModel.screen.collectAsState()
 
     // Na ekranie głównym Wstecz działa domyślnie.
-    BackHandler(enabled = screen != Screen.Main) { viewModel.back() }
+    MorsikBackHandler(enabled = screen != Screen.Main) { viewModel.back() }
 
     MorsikTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
