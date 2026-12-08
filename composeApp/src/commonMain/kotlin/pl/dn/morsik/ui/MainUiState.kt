@@ -126,8 +126,8 @@ data class MainUiState(
     fun withMessage(message: String): MainUiState = copy(message = message, letters = previewLetters(message))
 
     companion object {
-        const val SlowestUnitMs = 350
-        const val FastestUnitMs = 50
+        const val SLOWEST_UNIT_MS = 350
+        const val FASTEST_UNIT_MS = 50
 
         // WCAG 2.3.1: max 3 błyski/s; poniżej 170 ms pokazujemy ostrzeżenie.
         const val SafeUnitMs = 170
@@ -136,12 +136,12 @@ data class MainUiState(
         fun isBeyondSafeSpeed(unitMs: Int): Boolean = unitMs < SafeUnitMs
 
         // Lustrzane odbicie: prawa strona suwaka = szybciej = mniej ms.
-        fun sliderPosition(unitMs: Int): Float = (SlowestUnitMs + FastestUnitMs - unitMs).toFloat()
+        fun sliderPosition(unitMs: Int): Float = (SLOWEST_UNIT_MS + FASTEST_UNIT_MS - unitMs).toFloat()
 
-        fun unitMsAt(sliderPosition: Float): Int = SlowestUnitMs + FastestUnitMs - sliderPosition.roundToInt()
+        fun unitMsAt(sliderPosition: Float): Int = SLOWEST_UNIT_MS + FASTEST_UNIT_MS - sliderPosition.roundToInt()
 
         // Pozycja (0..1), od której zaczyna się strefa ostrzeżenia.
-        val SafeZoneEnd = (SlowestUnitMs - SafeUnitMs).toFloat() / (SlowestUnitMs - FastestUnitMs)
+        val SafeZoneEnd = (SLOWEST_UNIT_MS - SafeUnitMs).toFloat() / (SLOWEST_UNIT_MS - FASTEST_UNIT_MS)
 
         val Demo = MainUiState().withMessage("SOS").copy(
             transmission = TransmissionUi(activeLetter = 1, activeSymbol = 1, signalOn = true),

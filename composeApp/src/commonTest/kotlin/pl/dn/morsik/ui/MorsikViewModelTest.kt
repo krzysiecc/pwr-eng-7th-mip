@@ -122,9 +122,9 @@ class MorsikViewModelTest {
     fun speedIsKeptInAllowedRange() = runTest(dispatcher) {
         val vm = viewModel()
         vm.onUnitMsChange(10)
-        assertEquals(MainUiState.FastestUnitMs, vm.main.value.unitMs)
+        assertEquals(MainUiState.FASTEST_UNIT_MS, vm.main.value.unitMs)
         vm.onUnitMsChange(5000)
-        assertEquals(MainUiState.SlowestUnitMs, vm.main.value.unitMs)
+        assertEquals(MainUiState.SLOWEST_UNIT_MS, vm.main.value.unitMs)
     }
 
     @Test

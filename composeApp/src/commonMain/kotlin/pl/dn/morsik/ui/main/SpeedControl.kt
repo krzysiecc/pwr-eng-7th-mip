@@ -67,7 +67,7 @@ internal fun SpeedControl(unitMs: Int, onUnitMsChange: (Int) -> Unit) {
         Slider(
             value = MainUiState.sliderPosition(unitMs),
             onValueChange = { onUnitMsChange(MainUiState.unitMsAt(it)) },
-            valueRange = MainUiState.FastestUnitMs.toFloat()..MainUiState.SlowestUnitMs.toFloat(),
+            valueRange = MainUiState.FASTEST_UNIT_MS.toFloat()..MainUiState.SLOWEST_UNIT_MS.toFloat(),
             // Inaczej TalkBack czytałby procenty odwróconego suwaka.
             modifier = Modifier.semantics {
                 contentDescription = speedLabel

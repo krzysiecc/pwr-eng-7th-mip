@@ -46,7 +46,7 @@ class MorsikViewModel(
     }
 
     fun onUnitMsChange(unitMs: Int) = _main.update {
-        it.copy(unitMs = unitMs.coerceIn(MainUiState.FastestUnitMs, MainUiState.SlowestUnitMs))
+        it.copy(unitMs = unitMs.coerceIn(MainUiState.FASTEST_UNIT_MS, MainUiState.SLOWEST_UNIT_MS))
     }
 
     fun startMessage() {

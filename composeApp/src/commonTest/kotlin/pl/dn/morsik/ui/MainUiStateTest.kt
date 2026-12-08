@@ -89,13 +89,13 @@ class MainUiStateTest {
     @Test
     fun sliderIsMirrored() {
         // Wolno = lewy koniec suwaka, bardzo szybko = prawy.
-        assertEquals(MainUiState.FastestUnitMs.toFloat(), MainUiState.sliderPosition(MainUiState.SlowestUnitMs))
-        assertEquals(MainUiState.SlowestUnitMs.toFloat(), MainUiState.sliderPosition(MainUiState.FastestUnitMs))
+        assertEquals(MainUiState.FASTEST_UNIT_MS.toFloat(), MainUiState.sliderPosition(MainUiState.SLOWEST_UNIT_MS))
+        assertEquals(MainUiState.SLOWEST_UNIT_MS.toFloat(), MainUiState.sliderPosition(MainUiState.FASTEST_UNIT_MS))
     }
 
     @Test
     fun sliderPositionRoundTripsToSameMilliseconds() {
-        for (ms in MainUiState.FastestUnitMs..MainUiState.SlowestUnitMs) {
+        for (ms in MainUiState.FASTEST_UNIT_MS..MainUiState.SLOWEST_UNIT_MS) {
             assertEquals(ms, MainUiState.unitMsAt(MainUiState.sliderPosition(ms)), "dla $ms ms")
         }
     }
@@ -110,7 +110,7 @@ class MainUiStateTest {
     fun greyZoneStartsBelowSafeSpeed() {
         assertFalse(MainUiState.isBeyondSafeSpeed(MainUiState.SafeUnitMs))
         assertTrue(MainUiState.isBeyondSafeSpeed(MainUiState.SafeUnitMs - 1))
-        assertTrue(MainUiState.isBeyondSafeSpeed(MainUiState.FastestUnitMs))
+        assertTrue(MainUiState.isBeyondSafeSpeed(MainUiState.FASTEST_UNIT_MS))
         // (350 - 170) / (350 - 50)
         assertEquals(0.6f, MainUiState.SafeZoneEnd, 0.001f)
     }
