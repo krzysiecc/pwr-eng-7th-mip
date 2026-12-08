@@ -1,6 +1,5 @@
 package pl.dn.morsik.ui
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -26,21 +25,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.FlashlightOn
-import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -50,15 +42,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -78,13 +63,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import pl.dn.morsik.ui.main.CodePreview
 import pl.dn.morsik.ui.main.Header
 import pl.dn.morsik.ui.main.MenuOverlay
+import pl.dn.morsik.ui.main.MessageField
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -156,103 +140,6 @@ fun MainScreen(
             onOpen = onOpen,
             onOpenAbout = onOpenAbout,
         )
-    }
-}
-
-@Composable
-private fun MessageField(
-    message: String,
-    onMessageChange: (String) -> Unit,
-    onDictate: () -> Unit,
-    onStart: () -> Unit,
-    readOnly: Boolean,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SectionLabel(Strings.MessageLabel)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            TextField(
-                value = message,
-                onValueChange = onMessageChange,
-                modifier = Modifier.weight(1f),
-                placeholder = { Text(Strings.MessagePlaceholder, color = MorsikInkMuted) },
-                textStyle = MaterialTheme.typography.titleMedium,
-                singleLine = true,
-                readOnly = readOnly,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { onStart() }),
-                shape = MaterialTheme.shapes.medium,
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = MorsikGrey,
-                    unfocusedContainerColor = MorsikGrey,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    cursorColor = MorsikInk,
-                ),
-            )
-            MorsikIconButton(onClick = onDictate, size = 56.dp, containerColor = MorsikInk, contentColor = Color.White) {
-                Icon(Icons.Filled.Mic, contentDescription = Strings.Dictate)
-            }
-        }
-    }
-}
-
-@Composable
-private fun CodePreview(letters: List<LetterUi>, activeLetter: Int?) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clip(MaterialTheme.shapes.medium)
-                .expandToggle(expanded) { expanded = !expanded },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SectionLabel(Strings.Preview, Modifier.weight(1f))
-            ExpandIcon(expanded, tint = MorsikInkMuted)
-        }
-        AnimatedVisibility(visible = expanded) {
-            LetterPreview(letters = letters, activeLetter = activeLetter)
-        }
-    }
-}
-
-@Composable
-private fun LetterPreview(letters: List<LetterUi>, activeLetter: Int?) {
-    val listState = rememberLazyListState()
-
-    // Przewija do nadawanej litery, a przy pisaniu do ostatniej.
-    LaunchedEffect(letters.size, activeLetter) {
-        val target = activeLetter ?: letters.lastIndex
-        if (target >= 0) listState.animateScrollToItem(target)
-    }
-
-    LazyRow(state = listState, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        itemsIndexed(letters) { index, letter ->
-            val active = index == activeLetter
-            Column(
-                modifier = Modifier
-                    .padding(start = if (letter.startsWord) 16.dp else 0.dp)
-                    // Minimalna szerokość, bo długie kody (np. Ś) nie mieszczą się w stałej.
-                    .widthIn(min = 72.dp)
-                    .background(if (active) MorsikGreen else MorsikGrey, MaterialTheme.shapes.medium)
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
-                    .clearAndSetSemantics { contentDescription = spokenLetter(letter.symbol, letter.code) },
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                val textColor = if (active) Color.White else MorsikInk
-                Text(letter.symbol, style = MaterialTheme.typography.titleMedium, color = textColor)
-                Text(
-                    text = displayCode(letter.code),
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
-                    color = textColor,
-                    maxLines = 1,
-                )
-            }
-        }
     }
 }
 
