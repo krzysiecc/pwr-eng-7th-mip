@@ -105,7 +105,7 @@
     <string name="about_description">Morsik nadaje wpisany tekst alfabetem Morse'a: latarką, wibracjami i dźwiękiem. Obsługuje polskie litery.</string>
     <string name="about_version_title">Wersja</string>
     <string name="about_authors_title">Autorzy</string>
-    <string name="about_authors">Krzysztof Wiłnicki\n[IMIĘ I NAZWISKO]</string>
+    <string name="about_authors">Krzysztof Wiłnicki\nJakub Żłobiński</string>
     <string name="about_team">Zespół DN\nProgramowanie interfejsów mobilnych\nPolitechnika Wrocławska\nzima 26/27</string>
     <string name="about_source_title">Kod źródłowy</string>
     <string name="source_code">Kod źródłowy na GitHubie, otwiera przeglądarkę</string>
