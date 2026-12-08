@@ -7,6 +7,7 @@ import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.util.Log
 import pl.dn.morsik.transmit.SignalChannel
 
 // Brak wibracji "bez końca": zlecamy bardzo długą i anulujemy.
@@ -16,6 +17,7 @@ class VibrationChannel private constructor(private val vibrator: Vibrator) : Sig
         try {
             if (on) vibrate() else vibrator.cancel()
         } catch (e: Exception) {
+            Log.w(TAG, "Failed to switch vibration", e)
         }
     }
 
@@ -33,6 +35,7 @@ class VibrationChannel private constructor(private val vibrator: Vibrator) : Sig
     }
 
     companion object {
+        private const val TAG = "VibrationChannel"
         private const val MAX_VIBRATION_MS = 60_000L
 
         fun createOrNull(context: Context): VibrationChannel? {
