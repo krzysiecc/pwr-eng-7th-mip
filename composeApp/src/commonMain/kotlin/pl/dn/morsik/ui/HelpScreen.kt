@@ -43,6 +43,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
+import pl.dn.morsik.resources.Res
+import pl.dn.morsik.resources.alphabet_hint
+import pl.dn.morsik.resources.alphabet_title
+import pl.dn.morsik.resources.help
+import pl.dn.morsik.resources.how_to_steps
+import pl.dn.morsik.resources.how_to_title
+import pl.dn.morsik.resources.send_action
+import pl.dn.morsik.resources.sending_now
 
 @Composable
 fun HelpScreen(
@@ -54,9 +64,12 @@ fun HelpScreen(
 ) {
     var howToExpanded by rememberSaveable { mutableStateOf(false) }
     var alphabetExpanded by rememberSaveable { mutableStateOf(false) }
+    val helpTitle = stringResource(Res.string.help)
+    // Czytane tutaj, bo wnętrze siatki nie jest composable.
+    val howToSteps = stringArrayResource(Res.array.how_to_steps)
 
-    Column(modifier = modifier.fillMaxSize().safeDrawingPadding().semantics { paneTitle = Strings.Help }) {
-        ScreenTopBar(title = Strings.Help, onBack = onBack, modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp))
+    Column(modifier = modifier.fillMaxSize().safeDrawingPadding().semantics { paneTitle = helpTitle }) {
+        ScreenTopBar(title = helpTitle, onBack = onBack, modifier = Modifier.padding(start = 16.dp, top = 8.dp, end = 16.dp))
 
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 96.dp),
@@ -65,9 +78,11 @@ fun HelpScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            fullWidth { ExpandableTitle(Strings.HowToTitle, howToExpanded) { howToExpanded = !howToExpanded } }
+            fullWidth {
+                ExpandableTitle(stringResource(Res.string.how_to_title), howToExpanded) { howToExpanded = !howToExpanded }
+            }
             if (howToExpanded) {
-                Strings.HowToSteps.forEachIndexed { index, step ->
+                howToSteps.forEachIndexed { index, step ->
                     fullWidth {
                         Text(
                             text = buildAnnotatedString {
@@ -80,12 +95,20 @@ fun HelpScreen(
                 }
             }
 
-            fullWidth { ExpandableTitle(Strings.AlphabetTitle, alphabetExpanded, Modifier.padding(top = 4.dp)) { alphabetExpanded = !alphabetExpanded } }
+            fullWidth {
+                ExpandableTitle(
+                    title = stringResource(Res.string.alphabet_title),
+                    expanded = alphabetExpanded,
+                    modifier = Modifier.padding(top = 4.dp),
+                ) { alphabetExpanded = !alphabetExpanded }
+            }
             if (alphabetExpanded) {
-                fullWidth { Text(boldMarkup(Strings.AlphabetHint), style = MaterialTheme.typography.bodyMedium) }
+                fullWidth {
+                    Text(boldMarkup(stringResource(Res.string.alphabet_hint)), style = MaterialTheme.typography.bodyMedium)
+                }
 
                 for (group in state.groups) {
-                    fullWidth { SectionLabel(group.title.uppercase(), Modifier.padding(top = 8.dp)) }
+                    fullWidth { SectionLabel(stringResource(group.title).uppercase(), Modifier.padding(top = 8.dp)) }
                     items(group.characters, key = { it.symbol }) { letter ->
                         CharacterTile(
                             letter = letter,
@@ -139,6 +162,8 @@ private fun ExpandableTitle(title: String, expanded: Boolean, modifier: Modifier
 private fun CharacterTile(letter: LetterUi, active: Boolean, onClick: () -> Unit) {
     val shape = MaterialTheme.shapes.medium
     val textColor = if (active) Color.White else MorsikInk
+    val sendAction = stringResource(Res.string.send_action)
+    val sendingNow = stringResource(Res.string.sending_now)
     Column(
         modifier = Modifier
             .heightIn(min = 72.dp)
@@ -146,10 +171,10 @@ private fun CharacterTile(letter: LetterUi, active: Boolean, onClick: () -> Unit
             .background(if (active) MorsikGreen else MorsikGrey)
             // Obwódka, żeby nie wyróżniać tylko kolorem (WCAG 1.4.1).
             .then(if (active) Modifier.border(3.dp, MorsikInk, shape) else Modifier)
-            .clickable(onClickLabel = Strings.SendAction, role = Role.Button, onClick = onClick)
+            .clickable(onClickLabel = sendAction, role = Role.Button, onClick = onClick)
             .semantics {
                 contentDescription = spokenLetter(letter.symbol, letter.code)
-                if (active) stateDescription = Strings.SendingNow
+                if (active) stateDescription = sendingNow
             }
             .padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
