@@ -78,7 +78,7 @@
     <!-- Deklaracja dostępności. Po zmianach w aplikacji zaktualizuj datę i listy. -->
     <string name="statement_intro">Zespół DN chce, aby aplikacja mobilna Morsik była dostępna dla wszystkich. Nie jesteśmy podmiotem publicznym, ale tworzymy aplikację zgodnie z ustawą z dnia 4 kwietnia 2019 r. o dostępności cyfrowej stron internetowych i aplikacji mobilnych podmiotów publicznych.</string>
     <string name="statement_scope">Deklaracja dotyczy aplikacji Morsik w wersji %1$s na system Android.</string>
-    <string name="statement_date">Data sporządzenia deklaracji: 2026-11-23. Deklarację sporządzono na podstawie samooceny przeprowadzonej przez zespół.</string>
+    <string name="statement_date">Data sporządzenia deklaracji: 2026-12-08. Deklarację sporządzono na podstawie samooceny przeprowadzonej przez zespół.</string>
     <string name="statement_status_title">Stan dostępności</string>
     <string name="statement_status">Aplikacja jest częściowo zgodna ze standardem WCAG 2.1 na poziomie AA (norma EN 301 549) z powodu ograniczeń opisanych niżej.</string>
     <string name="statement_provided_title">Co zapewniamy</string>
