@@ -36,11 +36,16 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import pl.dn.morsik.resources.Res
+import pl.dn.morsik.resources.about
+import pl.dn.morsik.resources.accessibility
+import pl.dn.morsik.resources.help
+import pl.dn.morsik.resources.menu
 import pl.dn.morsik.ui.MorsikGrey
 import pl.dn.morsik.ui.MorsikTheme
 import pl.dn.morsik.ui.Screen
 import pl.dn.morsik.ui.ScreenTopBar
-import pl.dn.morsik.ui.Strings
 
 @Composable
 internal fun MenuOverlay(
@@ -64,6 +69,7 @@ internal fun MenuOverlay(
         exit = slideOutHorizontally(targetOffsetX = { it }),
     ) {
         val shape = MaterialTheme.shapes.large
+        val menuTitle = stringResource(Res.string.menu)
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -73,14 +79,14 @@ internal fun MenuOverlay(
                 .border(2.dp, MorsikGrey, shape)
                 // Dotknięcie karty nie może zamykać menu.
                 .pointerInput(Unit) { detectTapGestures { } }
-                .semantics { paneTitle = Strings.Menu }
+                .semantics { paneTitle = menuTitle }
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ScreenTopBar(title = Strings.Menu, onBack = onClose)
-            MenuItem(Strings.Help, Icons.AutoMirrored.Filled.HelpOutline) { onOpen(Screen.Help) }
-            MenuItem(Strings.Accessibility, Icons.Filled.Accessibility) { onOpen(Screen.Accessibility) }
-            MenuItem(Strings.About, Icons.Filled.Info, onOpenAbout)
+            ScreenTopBar(title = menuTitle, onBack = onClose)
+            MenuItem(stringResource(Res.string.help), Icons.AutoMirrored.Filled.HelpOutline) { onOpen(Screen.Help) }
+            MenuItem(stringResource(Res.string.accessibility), Icons.Filled.Accessibility) { onOpen(Screen.Accessibility) }
+            MenuItem(stringResource(Res.string.about), Icons.Filled.Info, onOpenAbout)
         }
     }
 }

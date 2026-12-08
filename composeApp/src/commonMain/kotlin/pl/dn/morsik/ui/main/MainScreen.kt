@@ -21,13 +21,16 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import pl.dn.morsik.resources.Res
+import pl.dn.morsik.resources.app_name
+import pl.dn.morsik.resources.start
 import pl.dn.morsik.ui.ActionButton
 import pl.dn.morsik.ui.ChannelsUi
 import pl.dn.morsik.ui.MainUiState
 import pl.dn.morsik.ui.MorsikGreen
 import pl.dn.morsik.ui.Screen
 import pl.dn.morsik.ui.StopButton
-import pl.dn.morsik.ui.Strings
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -45,10 +48,11 @@ fun MainScreen(
     modifier: Modifier = Modifier,
 ) {
     val focusManager = LocalFocusManager.current
+    val appName = stringResource(Res.string.app_name)
 
     BackHandler(enabled = state.menuOpen) { onMenuOpenChange(false) }
 
-    Box(modifier = modifier.fillMaxSize().safeDrawingPadding().semantics { paneTitle = Strings.AppName }) {
+    Box(modifier = modifier.fillMaxSize().safeDrawingPadding().semantics { paneTitle = appName }) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -82,7 +86,7 @@ fun MainScreen(
             }
             Row(modifier = Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 ActionButton(
-                    label = Strings.Start,
+                    label = stringResource(Res.string.start),
                     icon = Icons.Filled.PlayArrow,
                     iconSize = 20.dp,
                     color = MorsikGreen,

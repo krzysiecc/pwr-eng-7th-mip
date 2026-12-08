@@ -19,13 +19,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import pl.dn.morsik.resources.Res
+import pl.dn.morsik.resources.dictate
+import pl.dn.morsik.resources.message_label
+import pl.dn.morsik.resources.message_placeholder
 import pl.dn.morsik.ui.MorsikGrey
 import pl.dn.morsik.ui.MorsikIconButton
 import pl.dn.morsik.ui.MorsikInk
 import pl.dn.morsik.ui.MorsikInkMuted
 import pl.dn.morsik.ui.MorsikTheme
 import pl.dn.morsik.ui.SectionLabel
-import pl.dn.morsik.ui.Strings
 
 @Composable
 internal fun MessageField(
@@ -36,13 +40,13 @@ internal fun MessageField(
     readOnly: Boolean,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        SectionLabel(Strings.MessageLabel)
+        SectionLabel(stringResource(Res.string.message_label))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             TextField(
                 value = message,
                 onValueChange = onMessageChange,
                 modifier = Modifier.weight(1f),
-                placeholder = { Text(Strings.MessagePlaceholder, color = MorsikInkMuted) },
+                placeholder = { Text(stringResource(Res.string.message_placeholder), color = MorsikInkMuted) },
                 textStyle = MaterialTheme.typography.titleMedium,
                 singleLine = true,
                 readOnly = readOnly,
@@ -58,7 +62,7 @@ internal fun MessageField(
                 ),
             )
             MorsikIconButton(onClick = onDictate, size = 56.dp, containerColor = MorsikInk, contentColor = Color.White) {
-                Icon(Icons.Filled.Mic, contentDescription = Strings.Dictate)
+                Icon(Icons.Filled.Mic, contentDescription = stringResource(Res.string.dictate))
             }
         }
     }

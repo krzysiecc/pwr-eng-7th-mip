@@ -15,9 +15,12 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import pl.dn.morsik.resources.Res
+import pl.dn.morsik.resources.app_name
+import pl.dn.morsik.resources.menu
 import pl.dn.morsik.ui.MorsikIconButton
 import pl.dn.morsik.ui.MorsikTheme
-import pl.dn.morsik.ui.Strings
 
 @Composable
 internal fun Header(onMenu: () -> Unit) {
@@ -26,12 +29,12 @@ internal fun Header(onMenu: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            text = Strings.AppName.uppercase(),
+            text = stringResource(Res.string.app_name).uppercase(),
             modifier = Modifier.weight(1f).semantics { heading() },
             style = MaterialTheme.typography.headlineMedium,
         )
         MorsikIconButton(onClick = onMenu) {
-            Icon(Icons.Filled.Menu, contentDescription = Strings.Menu)
+            Icon(Icons.Filled.Menu, contentDescription = stringResource(Res.string.menu))
         }
     }
 }
