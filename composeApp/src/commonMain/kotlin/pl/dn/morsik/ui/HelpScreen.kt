@@ -121,7 +121,7 @@ private fun ExpandableTitle(title: String, expanded: Boolean, modifier: Modifier
             .heightIn(min = 56.dp)
             .clip(MaterialTheme.shapes.medium)
             .background(MorsikGrey)
-            .expandToggle(expanded, onToggle)
+            .expandToggle(expandLabels(expanded), onToggle)
             .semantics { heading() }
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

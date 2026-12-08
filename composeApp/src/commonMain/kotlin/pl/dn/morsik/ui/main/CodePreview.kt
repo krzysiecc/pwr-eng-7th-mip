@@ -42,6 +42,7 @@ import pl.dn.morsik.ui.MorsikInkMuted
 import pl.dn.morsik.ui.MorsikTheme
 import pl.dn.morsik.ui.SectionLabel
 import pl.dn.morsik.ui.displayCode
+import pl.dn.morsik.ui.expandLabels
 import pl.dn.morsik.ui.expandToggle
 import pl.dn.morsik.ui.previewLetters
 import pl.dn.morsik.ui.spokenLetter
@@ -55,7 +56,7 @@ internal fun CodePreview(letters: List<LetterUi>, activeLetter: Int?) {
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
                 .clip(MaterialTheme.shapes.medium)
-                .expandToggle(expanded) { expanded = !expanded },
+                .expandToggle(expandLabels(expanded)) { expanded = !expanded },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SectionLabel(stringResource(Res.string.code_preview), Modifier.weight(1f))
