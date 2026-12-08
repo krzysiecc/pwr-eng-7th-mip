@@ -7,36 +7,21 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.VolumeUp
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.FlashlightOn
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -51,24 +36,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import pl.dn.morsik.ui.main.ChannelToggles
 import pl.dn.morsik.ui.main.CodePreview
 import pl.dn.morsik.ui.main.Header
 import pl.dn.morsik.ui.main.MenuOverlay
 import pl.dn.morsik.ui.main.MessageField
+import pl.dn.morsik.ui.main.SignalIndicator
+import pl.dn.morsik.ui.main.StatusLine
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -140,135 +123,6 @@ fun MainScreen(
             onOpen = onOpen,
             onOpenAbout = onOpenAbout,
         )
-    }
-}
-
-@Composable
-private fun StatusLine(state: MainUiState) {
-    val letter = state.activeLetter
-    val transmission = state.transmission
-    val text = if (letter != null && transmission != null) {
-        Strings.status(letter.symbol, transmission.activeSymbol + 1, letter.code.length)
-    } else {
-        Strings.StatusIdle
-    }
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (transmission != null) {
-            Box(Modifier.size(8.dp).background(MorsikGreen, CircleShape))
-            Spacer(Modifier.width(6.dp))
-        }
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelSmall,
-            color = MorsikInkMuted,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Composable
-private fun SignalIndicator(signal: Signal?, signalOn: Boolean) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Box(
-            modifier = Modifier
-                .size(150.dp)
-                .background(MorsikGrey, CircleShape)
-                .border(3.dp, MorsikGreen, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            val mark = Modifier.alpha(if (signalOn) 1f else 0.25f)
-            when (signal) {
-                Signal.Dot -> Box(mark.size(40.dp).background(MorsikGreen, CircleShape))
-                Signal.Dash -> Box(mark.size(width = 96.dp, height = 30.dp).background(MorsikGreen, CircleShape))
-                null -> Unit
-            }
-        }
-        Text(
-            text = when (signal) {
-                Signal.Dot -> Strings.SignalDot
-                Signal.Dash -> Strings.SignalDash
-                null -> Strings.SignalIdle
-            },
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Composable
-private fun ChannelToggles(channels: ChannelsUi, onChange: (ChannelsUi) -> Unit) {
-    // Wszystkie przyciski mają wysokość najwyższego.
-    Row(modifier = Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-        ChannelToggle(
-            label = Strings.Flashlight,
-            icon = Icons.Filled.FlashlightOn,
-            selected = channels.flashlight,
-            onChange = { onChange(channels.copy(flashlight = it)) },
-            modifier = Modifier.weight(1f),
-        )
-        ChannelToggle(
-            label = Strings.Vibration,
-            icon = Icons.Filled.Vibration,
-            selected = channels.vibration,
-            onChange = { onChange(channels.copy(vibration = it)) },
-            modifier = Modifier.weight(1f),
-        )
-        ChannelToggle(
-            label = Strings.Sound,
-            icon = Icons.AutoMirrored.Filled.VolumeUp,
-            selected = channels.sound,
-            onChange = { onChange(channels.copy(sound = it)) },
-            modifier = Modifier.weight(1f),
-        )
-    }
-}
-
-@Composable
-private fun ChannelToggle(
-    label: String,
-    icon: ImageVector,
-    selected: Boolean,
-    onChange: (Boolean) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val contentColor = if (selected) Color.White else MorsikInkMuted
-    Box(modifier = modifier) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .heightIn(min = 64.dp)
-                .clip(MaterialTheme.shapes.medium)
-                .background(if (selected) MorsikGreen else MorsikGrey)
-                .toggleable(value = selected, role = Role.Switch, onValueChange = onChange)
-                .padding(horizontal = 4.dp, vertical = 10.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-        ) {
-            Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(22.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, color = contentColor, textAlign = TextAlign.Center)
-        }
-        // Ptaszek, żeby stan nie był pokazany tylko kolorem (WCAG 1.4.1).
-        if (selected) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 9.dp, y = (-9).dp)
-                    .size(22.dp)
-                    .background(MorsikInk, CircleShape)
-                    .border(2.dp, Color.White, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
-            }
-        }
     }
 }
 
