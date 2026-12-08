@@ -10,12 +10,15 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.lifecycle.viewmodel.compose.viewModel
+import org.jetbrains.compose.resources.stringResource
+import pl.dn.morsik.resources.Res
+import pl.dn.morsik.resources.accessibility
 import pl.dn.morsik.ui.HelpScreen
 import pl.dn.morsik.ui.InfoScreen
 import pl.dn.morsik.ui.MorsikTheme
 import pl.dn.morsik.ui.MorsikViewModel
 import pl.dn.morsik.ui.Screen
-import pl.dn.morsik.ui.Strings
+import pl.dn.morsik.ui.accessibilityStatement
 import pl.dn.morsik.ui.main.MainScreen
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -55,8 +58,8 @@ fun App(
                     onBack = viewModel::back,
                 )
                 Screen.Accessibility -> InfoScreen(
-                    title = Strings.Accessibility,
-                    sections = Strings.accessibilityStatement(appVersion),
+                    title = stringResource(Res.string.accessibility),
+                    sections = accessibilityStatement(appVersion),
                     onBack = viewModel::back,
                 )
             }
