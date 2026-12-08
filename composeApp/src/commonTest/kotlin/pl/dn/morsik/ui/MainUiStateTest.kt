@@ -21,7 +21,7 @@ class MainUiStateTest {
         assertTrue(state.letters.isEmpty())
         assertFalse(state.isTransmitting)
         assertEquals(ChannelsUi(flashlight = true, vibration = true, sound = false), state.channels)
-        assertEquals(MainUiState.DefaultUnitMs, state.unitMs)
+        assertEquals(MainUiState.DEFAULT_UNIT_MS, state.unitMs)
     }
 
     @Test
@@ -78,7 +78,7 @@ class MainUiStateTest {
 
     @Test
     fun demoStateMatchesMockup() {
-        val demo = MainUiState.Demo
+        val demo = MainUiState.DEMO
 
         assertEquals("SOS", demo.message)
         assertEquals(previewLetters("SOS"), demo.letters)
@@ -89,13 +89,13 @@ class MainUiStateTest {
     @Test
     fun sliderIsMirrored() {
         // Wolno = lewy koniec suwaka, bardzo szybko = prawy.
-        assertEquals(MainUiState.FastestUnitMs.toFloat(), MainUiState.sliderPosition(MainUiState.SlowestUnitMs))
-        assertEquals(MainUiState.SlowestUnitMs.toFloat(), MainUiState.sliderPosition(MainUiState.FastestUnitMs))
+        assertEquals(MainUiState.FASTEST_UNIT_MS.toFloat(), MainUiState.sliderPosition(MainUiState.SLOWEST_UNIT_MS))
+        assertEquals(MainUiState.SLOWEST_UNIT_MS.toFloat(), MainUiState.sliderPosition(MainUiState.FASTEST_UNIT_MS))
     }
 
     @Test
     fun sliderPositionRoundTripsToSameMilliseconds() {
-        for (ms in MainUiState.FastestUnitMs..MainUiState.SlowestUnitMs) {
+        for (ms in MainUiState.FASTEST_UNIT_MS..MainUiState.SLOWEST_UNIT_MS) {
             assertEquals(ms, MainUiState.unitMsAt(MainUiState.sliderPosition(ms)), "dla $ms ms")
         }
     }
@@ -108,11 +108,11 @@ class MainUiStateTest {
 
     @Test
     fun greyZoneStartsBelowSafeSpeed() {
-        assertFalse(MainUiState.isBeyondSafeSpeed(MainUiState.SafeUnitMs))
-        assertTrue(MainUiState.isBeyondSafeSpeed(MainUiState.SafeUnitMs - 1))
-        assertTrue(MainUiState.isBeyondSafeSpeed(MainUiState.FastestUnitMs))
+        assertFalse(MainUiState.isBeyondSafeSpeed(MainUiState.SAFE_UNIT_MS))
+        assertTrue(MainUiState.isBeyondSafeSpeed(MainUiState.SAFE_UNIT_MS - 1))
+        assertTrue(MainUiState.isBeyondSafeSpeed(MainUiState.FASTEST_UNIT_MS))
         // (350 - 170) / (350 - 50)
-        assertEquals(0.6f, MainUiState.SafeZoneEnd, 0.001f)
+        assertEquals(0.6f, MainUiState.SAFE_ZONE_END, 0.001f)
     }
 
     @Test
@@ -123,18 +123,8 @@ class MainUiStateTest {
     }
 
     @Test
-    fun spokenLetterReadsCodeInPolish() {
-        assertEquals("A: kropka kreska", spokenLetter("A", ".-"))
-        assertEquals("T: kreska", spokenLetter("T", "-"))
-    }
-
-    @Test
-    fun statusTextShowsLetterAndSymbolNumber() {
-        assertEquals("NADAWANIE · LITERA O · ZNAK 2 Z 3", Strings.status("O", 2, 3))
-    }
-
-    @Test
-    fun speedTextShowsMilliseconds() {
-        assertEquals("250 ms / jedn.", Strings.speedValue(250))
+    fun spokenLetterReadsCodeWithGivenWords() {
+        assertEquals("A: kropka kreska", spokenLetter("A", ".-", dot = "Kropka", dash = "Kreska"))
+        assertEquals("T: kreska", spokenLetter("T", "-", dot = "Kropka", dash = "Kreska"))
     }
 }

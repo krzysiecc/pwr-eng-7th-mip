@@ -2,10 +2,9 @@
 <!-- Manifest = "wizytówka" aplikacji dla systemu: nazwa, ekrany, uprawnienia. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Wibracja wymaga tego uprawnienia (przyznawane automatycznie przy instalacji, bez pytania).
+    <!-- Uprawnienie VIBRATE jest w manifeście modułu composeApp (system łączy oba manifesty).
          Latarka i dźwięk ani dyktowanie (przez systemowe okno rozpoznawania mowy) uprawnień nie wymagają,
          więc dostęp do mikrofonu nie jest potrzebny. -->
-    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:allowBackup="true"
@@ -25,6 +24,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- exported="false": otwiera ją tylko nasza aplikacja, jawnym Intentem z menu. -->
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false"
+            android:label="@string/about_title"
+            android:parentActivityName=".MainActivity" />
     </application>
 
 </manifest>

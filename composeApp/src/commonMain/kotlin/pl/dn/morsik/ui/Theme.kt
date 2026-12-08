@@ -21,7 +21,7 @@ import pl.dn.morsik.resources.rubik_regular
 // Kontrastu kolorów (WCAG 2.1 AA) pilnuje ThemeContrastTest.
 val MorsikGreen = Color(0xFF2E7D1C)
 
-// Strefa suwaka szybsza niż `MainUiState.SafeUnitMs`.
+// Strefa suwaka szybsza niż `MainUiState.SAFE_UNIT_MS`.
 val MorsikGreenMuted = Color(0xFF7A9471)
 
 val MorsikGrey = Color(0xFFD9D5D3)

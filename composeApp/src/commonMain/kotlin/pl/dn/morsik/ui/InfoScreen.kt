@@ -19,8 +19,10 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import pl.dn.morsik.resources.Res
 import pl.dn.morsik.resources.ic_github
+import pl.dn.morsik.resources.source_code
 
 @Composable
 fun InfoScreen(title: String, sections: List<InfoSection>, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -57,6 +59,6 @@ fun InfoScreen(title: String, sections: List<InfoSection>, onBack: () -> Unit, m
 private fun GitHubLink(url: String) {
     val uriHandler = LocalUriHandler.current
     MorsikIconButton(onClick = { uriHandler.openUri(url) }, size = 56.dp) {
-        Icon(painterResource(Res.drawable.ic_github), contentDescription = Strings.SourceCode, modifier = Modifier.size(28.dp))
+        Icon(painterResource(Res.drawable.ic_github), contentDescription = stringResource(Res.string.source_code), modifier = Modifier.size(28.dp))
     }
 }

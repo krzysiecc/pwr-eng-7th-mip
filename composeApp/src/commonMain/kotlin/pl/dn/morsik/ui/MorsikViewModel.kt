@@ -12,7 +12,7 @@ import pl.dn.morsik.transmit.SignalChannel
 import pl.dn.morsik.transmit.Timeline
 import pl.dn.morsik.transmit.Transmitter
 
-enum class Screen { Main, Help, Accessibility, About }
+enum class Screen { Main, Help, Accessibility }
 
 // Przeżywa obrót ekranu, więc `createChannels` nie może trzymać aktywności.
 class MorsikViewModel(
@@ -46,7 +46,7 @@ class MorsikViewModel(
     }
 
     fun onUnitMsChange(unitMs: Int) = _main.update {
-        it.copy(unitMs = unitMs.coerceIn(MainUiState.FastestUnitMs, MainUiState.SlowestUnitMs))
+        it.copy(unitMs = unitMs.coerceIn(MainUiState.FASTEST_UNIT_MS, MainUiState.SLOWEST_UNIT_MS))
     }
 
     fun startMessage() {

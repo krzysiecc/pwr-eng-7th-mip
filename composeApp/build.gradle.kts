@@ -9,6 +9,11 @@ plugins {
 }
 
 kotlin {
+    compilerOptions {
+        // Klasy expect/actual są w Kotlinie wciąż w wersji beta; flaga wycisza ostrzeżenie o tym.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     android {
         namespace = "pl.dn.morsik.composeapp"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -32,7 +37,7 @@ kotlin {
             implementation(libs.compose.material.icons) // ikony Icons.Filled.*
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources) // czcionka Rubik z composeResources/font
-            implementation(libs.compose.ui.backhandler) // BackHandler: systemowy przycisk/gest Wstecz
+            implementation(libs.androidx.navigationevent.compose) // NavigationBackHandler: systemowy przycisk/gest Wstecz
             implementation(libs.androidx.lifecycle.viewmodel.compose) // ViewModel: stan przetrwa obrót ekranu
             implementation(libs.compose.ui.tooling.preview) // adnotacja @Preview
         }

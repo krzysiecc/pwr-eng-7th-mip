@@ -32,6 +32,30 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
+import org.jetbrains.compose.resources.stringResource
+import pl.dn.morsik.resources.Res
+import pl.dn.morsik.resources.back
+import pl.dn.morsik.resources.collapse
+import pl.dn.morsik.resources.collapsed
+import pl.dn.morsik.resources.expand
+import pl.dn.morsik.resources.expanded
+import pl.dn.morsik.resources.stop
+
+// Systemowy przycisk lub gest Wstecz.
+@Composable
+internal fun MorsikBackHandler(enabled: Boolean, onBack: () -> Unit) {
+    // W @Preview nie ma dyspozytora i handler rzuciłby wyjątek.
+    if (LocalNavigationEventDispatcherOwner.current == null) return
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = enabled,
+        onBackCompleted = onBack,
+    )
+}
 
 // Wspólny wygląd przycisków z ikoną (WCAG 3.2.4).
 @Composable
@@ -59,7 +83,7 @@ internal fun ScreenTopBar(title: String, onBack: () -> Unit, modifier: Modifier 
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         MorsikIconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = Strings.Back)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
         }
         Text(
             text = title,
@@ -110,7 +134,7 @@ internal fun ActionButton(
 @Composable
 internal fun StopButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     ActionButton(
-        label = Strings.Stop,
+        label = stringResource(Res.string.stop),
         icon = Icons.Filled.Stop,
         iconSize = 18.dp,
         color = MorsikRed,
@@ -120,13 +144,18 @@ internal fun StopButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifie
     )
 }
 
-internal fun Modifier.expandToggle(expanded: Boolean, onToggle: () -> Unit): Modifier = this
-    .clickable(
-        onClickLabel = if (expanded) Strings.Collapse else Strings.Expand,
-        role = Role.Button,
-        onClick = onToggle,
-    )
-    .semantics { stateDescription = if (expanded) Strings.Expanded else Strings.Collapsed }
+// Opisy rozwijanego nagłówka dla TalkBacka. Osobno, bo modyfikator nie czyta zasobów.
+internal data class ExpandLabels(val action: String, val state: String)
+
+@Composable
+internal fun expandLabels(expanded: Boolean) = ExpandLabels(
+    action = stringResource(if (expanded) Res.string.collapse else Res.string.expand),
+    state = stringResource(if (expanded) Res.string.expanded else Res.string.collapsed),
+)
+
+internal fun Modifier.expandToggle(labels: ExpandLabels, onToggle: () -> Unit): Modifier = this
+    .clickable(onClickLabel = labels.action, role = Role.Button, onClick = onToggle)
+    .semantics { stateDescription = labels.state }
 
 @Composable
 internal fun ExpandIcon(expanded: Boolean, tint: Color = LocalContentColor.current) {

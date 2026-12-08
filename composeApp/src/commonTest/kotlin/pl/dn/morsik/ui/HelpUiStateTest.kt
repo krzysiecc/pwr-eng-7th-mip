@@ -1,11 +1,16 @@
 package pl.dn.morsik.ui
 
-import pl.dn.morsik.morse.Morse
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import pl.dn.morsik.morse.Morse
+import pl.dn.morsik.resources.Res
+import pl.dn.morsik.resources.group_digits
+import pl.dn.morsik.resources.group_letters
+import pl.dn.morsik.resources.group_polish
+import pl.dn.morsik.resources.group_punctuation
 
 class HelpUiStateTest {
 
@@ -13,7 +18,7 @@ class HelpUiStateTest {
     fun groupsAreInTableOrder() {
         val titles = alphabetGroups().map { it.title }
         assertEquals(
-            listOf(Strings.GroupLetters, Strings.GroupPolish, Strings.GroupDigits, Strings.GroupPunctuation),
+            listOf(Res.string.group_letters, Res.string.group_polish, Res.string.group_digits, Res.string.group_punctuation),
             titles,
         )
     }
@@ -26,7 +31,7 @@ class HelpUiStateTest {
 
     @Test
     fun polishLettersHaveTheirOwnGroup() {
-        val polish = alphabetGroups().first { it.title == Strings.GroupPolish }.characters.map { it.symbol }
+        val polish = alphabetGroups().first { it.title == Res.string.group_polish }.characters.map { it.symbol }
         assertEquals(listOf("Ą", "Ć", "Ę", "Ł", "Ń", "Ó", "Ś", "Ź", "Ż"), polish)
     }
 
@@ -38,9 +43,12 @@ class HelpUiStateTest {
 
     @Test
     fun punctuationIsReadByName() {
-        assertEquals("znak zapytania: kropka kropka kreska kreska kropka kropka", spokenLetter("?", "..--.."))
-        val punctuation = alphabetGroups().first { it.title == Strings.GroupPunctuation }.characters
-        for (letter in punctuation) assertNotEquals(letter.symbol, Strings.characterName(letter.symbol))
+        assertEquals(
+            "znak zapytania: kropka kropka kreska kreska kropka kropka",
+            spokenLetter("znak zapytania", "..--..", dot = "Kropka", dash = "Kreska"),
+        )
+        val punctuation = alphabetGroups().first { it.title == Res.string.group_punctuation }.characters
+        for (letter in punctuation) assertNotNull(characterNameResource(letter.symbol), letter.symbol)
     }
 
     @Test

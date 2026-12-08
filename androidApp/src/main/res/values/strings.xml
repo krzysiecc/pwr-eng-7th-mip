@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Morsik</string>
+    <string name="about_title">O aplikacji</string>
+    <string name="dictation_prompt">Powiedz wiadomość</string>
+    <string name="dictation_unavailable">Dyktowanie jest niedostępne na tym telefonie</string>
 </resources>
