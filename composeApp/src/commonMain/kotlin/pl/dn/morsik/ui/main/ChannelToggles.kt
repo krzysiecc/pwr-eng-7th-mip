@@ -33,34 +33,38 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import pl.dn.morsik.resources.Res
+import pl.dn.morsik.resources.flashlight
+import pl.dn.morsik.resources.sound
+import pl.dn.morsik.resources.vibration
 import pl.dn.morsik.ui.ChannelsUi
 import pl.dn.morsik.ui.MorsikGreen
 import pl.dn.morsik.ui.MorsikGrey
 import pl.dn.morsik.ui.MorsikInk
 import pl.dn.morsik.ui.MorsikInkMuted
 import pl.dn.morsik.ui.MorsikTheme
-import pl.dn.morsik.ui.Strings
 
 @Composable
 internal fun ChannelToggles(channels: ChannelsUi, onChange: (ChannelsUi) -> Unit) {
     // Wszystkie przyciski mają wysokość najwyższego.
     Row(modifier = Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
         ChannelToggle(
-            label = Strings.Flashlight,
+            label = stringResource(Res.string.flashlight),
             icon = Icons.Filled.FlashlightOn,
             selected = channels.flashlight,
             onChange = { onChange(channels.copy(flashlight = it)) },
             modifier = Modifier.weight(1f),
         )
         ChannelToggle(
-            label = Strings.Vibration,
+            label = stringResource(Res.string.vibration),
             icon = Icons.Filled.Vibration,
             selected = channels.vibration,
             onChange = { onChange(channels.copy(vibration = it)) },
             modifier = Modifier.weight(1f),
         )
         ChannelToggle(
-            label = Strings.Sound,
+            label = stringResource(Res.string.sound),
             icon = Icons.AutoMirrored.Filled.VolumeUp,
             selected = channels.sound,
             onChange = { onChange(channels.copy(sound = it)) },

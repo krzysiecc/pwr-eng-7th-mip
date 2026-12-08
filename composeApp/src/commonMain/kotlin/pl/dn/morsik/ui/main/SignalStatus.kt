@@ -20,22 +20,28 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import pl.dn.morsik.resources.Res
+import pl.dn.morsik.resources.signal_dash
+import pl.dn.morsik.resources.signal_dot
+import pl.dn.morsik.resources.signal_idle
+import pl.dn.morsik.resources.status_idle
+import pl.dn.morsik.resources.status_sending
 import pl.dn.morsik.ui.MainUiState
 import pl.dn.morsik.ui.MorsikGreen
 import pl.dn.morsik.ui.MorsikGrey
 import pl.dn.morsik.ui.MorsikInkMuted
 import pl.dn.morsik.ui.MorsikTheme
 import pl.dn.morsik.ui.Signal
-import pl.dn.morsik.ui.Strings
 
 @Composable
 internal fun StatusLine(state: MainUiState) {
     val letter = state.activeLetter
     val transmission = state.transmission
     val text = if (letter != null && transmission != null) {
-        Strings.status(letter.symbol, transmission.activeSymbol + 1, letter.code.length)
+        stringResource(Res.string.status_sending, letter.symbol, transmission.activeSymbol + 1, letter.code.length)
     } else {
-        Strings.StatusIdle
+        stringResource(Res.string.status_idle)
     }
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -77,11 +83,13 @@ internal fun SignalIndicator(signal: Signal?, signalOn: Boolean) {
             }
         }
         Text(
-            text = when (signal) {
-                Signal.Dot -> Strings.SignalDot
-                Signal.Dash -> Strings.SignalDash
-                null -> Strings.SignalIdle
-            },
+            text = stringResource(
+                when (signal) {
+                    Signal.Dot -> Res.string.signal_dot
+                    Signal.Dash -> Res.string.signal_dash
+                    null -> Res.string.signal_idle
+                },
+            ),
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )

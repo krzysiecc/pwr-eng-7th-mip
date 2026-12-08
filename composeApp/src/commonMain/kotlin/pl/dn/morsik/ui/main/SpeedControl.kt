@@ -33,23 +33,36 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
+import pl.dn.morsik.resources.Res
+import pl.dn.morsik.resources.speed_fast
+import pl.dn.morsik.resources.speed_label
+import pl.dn.morsik.resources.speed_slow
+import pl.dn.morsik.resources.speed_value
+import pl.dn.morsik.resources.speed_value_spoken
+import pl.dn.morsik.resources.speed_value_spoken_flashing
+import pl.dn.morsik.resources.speed_very_fast
 import pl.dn.morsik.ui.MainUiState
 import pl.dn.morsik.ui.MorsikGreen
 import pl.dn.morsik.ui.MorsikGreenMuted
 import pl.dn.morsik.ui.MorsikGrey
 import pl.dn.morsik.ui.MorsikTheme
 import pl.dn.morsik.ui.SectionLabel
-import pl.dn.morsik.ui.Strings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SpeedControl(unitMs: Int, onUnitMsChange: (Int) -> Unit) {
     val beyondSafe = MainUiState.isBeyondSafeSpeed(unitMs)
     val veryFastAlpha = if (beyondSafe) warningPulse() else 1f
+    val speedLabel = stringResource(Res.string.speed_label)
+    val spokenValue = stringResource(
+        if (beyondSafe) Res.string.speed_value_spoken_flashing else Res.string.speed_value_spoken,
+        unitMs,
+    )
     Column {
         Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel(Strings.SpeedLabel, Modifier.weight(1f))
-            Text(Strings.speedValue(unitMs), style = MaterialTheme.typography.labelMedium)
+            SectionLabel(speedLabel, Modifier.weight(1f))
+            Text(stringResource(Res.string.speed_value, unitMs), style = MaterialTheme.typography.labelMedium)
         }
         Slider(
             value = MainUiState.sliderPosition(unitMs),
@@ -57,8 +70,8 @@ internal fun SpeedControl(unitMs: Int, onUnitMsChange: (Int) -> Unit) {
             valueRange = MainUiState.FastestUnitMs.toFloat()..MainUiState.SlowestUnitMs.toFloat(),
             // Inaczej TalkBack czytałby procenty odwróconego suwaka.
             modifier = Modifier.semantics {
-                contentDescription = Strings.SpeedLabel
-                stateDescription = Strings.speedValueSpoken(unitMs, beyondSafe)
+                contentDescription = speedLabel
+                stateDescription = spokenValue
             },
             thumb = {
                 SliderDefaults.Thumb(
@@ -70,15 +83,15 @@ internal fun SpeedControl(unitMs: Int, onUnitMsChange: (Int) -> Unit) {
         )
         // 10 dp = połowa uchwytu, o tyle tor jest krótszy od suwaka.
         Box(modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
-            SectionLabel(Strings.SpeedSlow, Modifier.align(Alignment.CenterStart), heading = false)
+            SectionLabel(stringResource(Res.string.speed_slow), Modifier.align(Alignment.CenterStart), heading = false)
             SectionLabel(
-                Strings.SpeedFast,
+                stringResource(Res.string.speed_fast),
                 // Dokładnie pod granicą bezpiecznej szybkości.
                 Modifier.align(BiasAlignment(horizontalBias = 2 * MainUiState.SafeZoneEnd - 1, verticalBias = 0f)),
                 heading = false,
             )
             SectionLabel(
-                Strings.SpeedVeryFast,
+                stringResource(Res.string.speed_very_fast),
                 Modifier.align(Alignment.CenterEnd).alpha(veryFastAlpha),
                 heading = false,
             )

@@ -30,6 +30,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.stringResource
+import pl.dn.morsik.resources.Res
+import pl.dn.morsik.resources.code_preview
 import pl.dn.morsik.ui.ExpandIcon
 import pl.dn.morsik.ui.LetterUi
 import pl.dn.morsik.ui.MorsikGreen
@@ -38,7 +41,6 @@ import pl.dn.morsik.ui.MorsikInk
 import pl.dn.morsik.ui.MorsikInkMuted
 import pl.dn.morsik.ui.MorsikTheme
 import pl.dn.morsik.ui.SectionLabel
-import pl.dn.morsik.ui.Strings
 import pl.dn.morsik.ui.displayCode
 import pl.dn.morsik.ui.expandToggle
 import pl.dn.morsik.ui.previewLetters
@@ -56,7 +58,7 @@ internal fun CodePreview(letters: List<LetterUi>, activeLetter: Int?) {
                 .expandToggle(expanded) { expanded = !expanded },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            SectionLabel(Strings.Preview, Modifier.weight(1f))
+            SectionLabel(stringResource(Res.string.code_preview), Modifier.weight(1f))
             ExpandIcon(expanded, tint = MorsikInkMuted)
         }
         AnimatedVisibility(visible = expanded) {
