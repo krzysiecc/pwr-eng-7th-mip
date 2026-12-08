@@ -2,4 +2,6 @@
 <resources>
     <string name="app_name">Morsik</string>
     <string name="about_title">O aplikacji</string>
+    <string name="dictation_prompt">Powiedz wiadomość</string>
+    <string name="dictation_unavailable">Dyktowanie jest niedostępne na tym telefonie</string>
 </resources>

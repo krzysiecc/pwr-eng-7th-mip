@@ -60,18 +60,19 @@ class MainActivity : ComponentActivity() {
     private fun startDictation() {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "pl-PL")
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Powiedz wiadomość")
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, DICTATION_LANGUAGE)
+            putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.dictation_prompt))
         }
         try {
             dictationLauncher.launch(intent)
         } catch (e: ActivityNotFoundException) {
             Log.w(TAG, "No speech recognizer activity", e)
-            Toast.makeText(this, "Dyktowanie jest niedostępne na tym telefonie", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, R.string.dictation_unavailable, Toast.LENGTH_LONG).show()
         }
     }
 
     private companion object {
         const val TAG = "MainActivity"
+        const val DICTATION_LANGUAGE = "pl-PL"
     }
 }
