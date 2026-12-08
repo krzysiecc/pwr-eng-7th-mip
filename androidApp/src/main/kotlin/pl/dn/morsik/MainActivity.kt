@@ -21,7 +21,9 @@ class MainActivity : ComponentActivity() {
     private val viewModel: MorsikViewModel by viewModels {
         viewModelFactory {
             initializer {
-                MorsikViewModel(createChannels = { selected -> AndroidChannels.create(applicationContext, selected) })
+                // Osobna zmienna, żeby lambda w ViewModelu nie przechwyciła aktywności.
+                val appContext = applicationContext
+                MorsikViewModel(createChannels = { selected -> AndroidChannels.create(appContext, selected) })
             }
         }
     }
