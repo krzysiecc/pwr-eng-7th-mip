@@ -157,6 +157,7 @@ object Strings {
         InfoSection(
             title = "Autorzy",
             paragraphs = listOf(
+                "Krzysztof Wiłnicki\n[IMIĘ I NAZWISKO]",
                 "Zespół DN\nProgramowanie interfejsów mobilnych\nPolitechnika Wrocławska\nzima 26/27",
             ),
         ),
